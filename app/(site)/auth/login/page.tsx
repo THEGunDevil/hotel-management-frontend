@@ -1,64 +1,53 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { loginRequest } from "@/lib/authApi";
 
 export default function LoginPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const [formError, setFormError] = useState("");
 
-  async function handleSubmit(e: React.FormEvent) {
+  const login = useMutation({
+    mutationFn: loginRequest,
+    onSuccess: async (data) => {
+      // Header-এর user আবার আনুক
+      await queryClient.invalidateQueries({ queryKey: ["user"] });
+      const role = data.user?.role ?? data.role;
+      router.replace(role === "staff" || role === "admin" ? "/admin" : "/bookings");
+      router.refresh();
+    },
+  });
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError("");
+    setFormError("");
+    login.reset();
 
     const clean = identifier.trim().toLowerCase();
-    if (!clean) {
-      setError("Enter your email address or phone number.");
-      return;
-    }
-    if (password.length < 4) {
-      setError("Enter your password (at least 4 characters).");
-      return;
-    }
+    if (!clean) return setFormError("Enter your email address or phone number.");
+    if (!password) return setFormError("Enter your password.");
 
-    setSubmitting(true);
-    try {
-      await new Promise((r) => setTimeout(r, 300));
-      const isStaff = clean === "admin@padmahotel.com" && password === "admin123";
-      if (typeof window !== "undefined") {
-        localStorage.setItem(
-          "prh_session",
-          JSON.stringify({
-            identifier: clean,
-            role: isStaff ? "staff" : "guest",
-            signedInAt: new Date().toISOString(),
-          })
-        );
-      }
-      router.push(isStaff ? "/admin" : "/bookings");
-    } catch {
-      setError("Could not sign in. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
+    login.mutate({ identifier: clean, password });
   }
+
+  const error = formError || login.error?.message;
 
   return (
     <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
-      {/* Main Split Content */}
       <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-12 md:px-10">
         <div className="grid w-full gap-8 lg:grid-cols-2 lg:items-center">
-          {/* Left Emerald Summary */}
           <div className="hidden space-y-6 rounded-2xl bg-emerald-900 p-8 text-white lg:block">
             <Link
               href="/"
@@ -73,8 +62,8 @@ export default function LoginPage() {
                 Welcome back to Padma Riverside Hotel
               </h1>
               <p className="text-sm leading-relaxed text-emerald-100">
-                Sign in to manage your upcoming stays in Shahzadpur, check payment
-                balances, or open the staff desk.
+                Sign in to manage your upcoming stays in Shahzadpur, check
+                payment balances, or open the staff desk.
               </p>
             </div>
 
@@ -85,12 +74,11 @@ export default function LoginPage() {
               </div>
               <p className="leading-relaxed">
                 Guests can sign in with email or mobile number. Staff accounts
-                route directly to <b className="text-white">/admin</b>.
+                go straight to the staff desk.
               </p>
             </div>
           </div>
 
-          {/* Right Sign-In Card */}
           <Card className="mx-auto w-full max-w-md border-stone-200 bg-white">
             <CardContent className="space-y-6 pt-6">
               <div className="space-y-1">
@@ -101,12 +89,15 @@ export default function LoginPage() {
               </div>
 
               {error && (
-                <div className="rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+                <div
+                  role="alert"
+                  className="rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
+                >
                   {error}
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
                 <div className="space-y-1">
                   <Label htmlFor="login-id">Email or Phone</Label>
                   <div className="relative">
@@ -116,26 +107,15 @@ export default function LoginPage() {
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
                       placeholder="you@example.com or 01712-345678"
+                      autoComplete="username"
+                      maxLength={254}
                       className="pl-9"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="login-password">Password</Label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIdentifier("admin@padmahotel.com");
-                        setPassword("admin123");
-                        setError("");
-                      }}
-                      className="text-xs font-medium text-emerald-900 underline hover:text-emerald-700"
-                    >
-                      Fill staff login
-                    </button>
-                  </div>
+                  <Label htmlFor="login-password">Password</Label>
                   <div className="relative">
                     <Lock className="pointer-events-none absolute left-3 top-2.5 size-4 text-stone-400" />
                     <Input
@@ -144,11 +124,13 @@ export default function LoginPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
+                      autoComplete="current-password"
+                      maxLength={72}
                       className="pl-9 pr-10"
                     />
                     <button
                       type="button"
-                      aria-label="Toggle password visibility"
+                      aria-label={showPw ? "Hide password" : "Show password"}
                       onClick={() => setShowPw((v) => !v)}
                       className="absolute right-3 top-2.5 text-stone-400 hover:text-stone-700"
                     >
@@ -159,10 +141,10 @@ export default function LoginPage() {
 
                 <Button
                   type="submit"
-                  disabled={submitting}
+                  disabled={login.isPending}
                   className="w-full bg-emerald-900 hover:bg-emerald-800"
                 >
-                  {submitting ? "Signing in…" : "Sign in"}
+                  {login.isPending ? "Signing in…" : "Sign in"}
                 </Button>
               </form>
 

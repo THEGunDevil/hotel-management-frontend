@@ -1,22 +1,25 @@
 
-export type user_role = "user" | "staff" | "admin";
-export type User = {
-  user_name: string;
-  email: string;
-  role: user_role;
-  avatar_url: string | null;
-};
-export type LogInResponse = {
-  message: string;
-  user: User;
-};
-export type Profile = {
-  user_name: string;
-  email: string;
-  role: user_role;
-  avatar_url?: string | null;
-};
+export type UserRole = "guest" | "staff" | "admin";
+export interface User {
+  id: string;
+  name: string;
+  email?: string;
+  phone: string;
+  role: UserRole;
+  is_banned: boolean;
+}
 
+export interface Profile {
+  id: string;
+  userId?: string;
+  name: string;
+  phone: string;
+  email?: string;
+  address?: string;
+  avatar_url?: string | null;
+  role?: UserRole;
+  updatedAt?: string;
+}
 export type RoomStatus = "Available" | "Occupied" | "Maintenance";
 export type BookingStatus =
   "Pending" | "Confirmed" | "Checked-in" | "Checked-out" | "Cancelled";
@@ -36,16 +39,17 @@ export interface Room {
 }
 export interface Booking {
   id: string;
+  guestId?: string;
   guest: string;
   phone: string;
   roomId: string;
   checkIn: string;
   checkOut: string;
   total: number;
-  status: BookingStatus;
   extra?: number;
   extraNote?: string;
+  status: BookingStatus;
   paymentPlan: PaymentPlan;
-  /** Deposit agreed and paid when the booking was made. */
-  deposit?: number;
+  depositMethod?: "Cash" | "Card" | "Mobile Banking";
+  createdAt?: string;
 }

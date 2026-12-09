@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -17,9 +18,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { registerRequest } from "@/lib/authApi";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [f, setF] = useState({
     name: "",
     phone: "",
@@ -28,59 +31,51 @@ export default function RegisterPage() {
     confirmPassword: "",
   });
   const [showPw, setShowPw] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [err, setErr] = useState<Record<string, string>>({});
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const nextErr: Record<string, string> = {};
+  const register = useMutation({
+    mutationFn: registerRequest,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["user"] });
+      router.replace("/");
+      router.refresh();
+    },
+  });
 
-    if (f.name.trim().length < 2) nextErr.name = "Enter your full name.";
-    if (!/^01\d{3}-?\d{6}$/.test(f.phone.trim())) {
-      nextErr.phone = "Enter a valid phone number, like 01712-345678.";
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    register.reset();
+
+    const next: Record<string, string> = {};
+    const name = f.name.trim();
+    const phone = f.phone.trim();
+    const email = f.email.trim().toLowerCase();
+
+    if (name.length < 2) next.name = "Enter your full name.";
+    if (!/^01\d{3}-?\d{6}$/.test(phone)) {
+      next.phone = "Enter a valid phone number, like 01712-345678.";
     }
-    if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) {
-      nextErr.email = "Enter a valid email address.";
-    }
-    if (f.password.length < 6) {
-      nextErr.password = "Use at least 6 characters.";
+    if (!/^\S+@\S+\.\S+$/.test(email)) next.email = "Enter a valid email address.";
+    if (f.password.length < 8 || !/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) {
+      next.password = "Use at least 8 characters, with letters and numbers.";
     }
     if (f.password !== f.confirmPassword) {
-      nextErr.confirmPassword = "Passwords do not match.";
+      next.confirmPassword = "Passwords do not match.";
     }
 
-    setErr(nextErr);
-    if (Object.keys(nextErr).length > 0) return;
+    setErr(next);
+    if (Object.keys(next).length > 0) return;
 
-    setSubmitting(true);
-    try {
-      await new Promise((r) => setTimeout(r, 350));
-      if (typeof window !== "undefined") {
-        localStorage.setItem(
-          "prh_session",
-          JSON.stringify({
-            name: f.name.trim(),
-            phone: f.phone.trim(),
-            email: f.email.trim().toLowerCase(),
-            role: "guest",
-            registeredAt: new Date().toISOString(),
-          }),
-        );
-      }
-      router.push("/");
-    } catch {
-      setErr({ form: "Could not create account. Please try again." });
-    } finally {
-      setSubmitting(false);
-    }
+    register.mutate({ name, phone, email, password: f.password });
   }
+
+  const set = (key: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setF({ ...f, [key]: e.target.value });
 
   return (
     <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
-      {/* Main Content */}
       <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-12 md:px-10">
         <div className="grid w-full gap-8 lg:grid-cols-2 lg:items-center">
-          {/* Left Emerald Highlights */}
           <div className="hidden space-y-6 rounded-2xl bg-emerald-900 p-8 text-white lg:block">
             <Link
               href="/"
@@ -101,22 +96,19 @@ export default function RegisterPage() {
             </div>
 
             <ul className="space-y-3 text-sm text-emerald-100">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 shrink-0 text-amber-300" />
-                Complimentary home-style breakfast included with stays
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 shrink-0 text-amber-300" />
-                Advance deposit or pay-at-hotel options in BDT (৳)
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 shrink-0 text-amber-300" />
-                Instant voucher access on My Bookings
-              </li>
+              {[
+                "Complimentary home-style breakfast included with stays",
+                "Advance deposit or pay-at-hotel options in BDT (৳)",
+                "Instant voucher access on My Bookings",
+              ].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <CheckCircle2 className="size-4 shrink-0 text-amber-300" />
+                  {t}
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Right Registration Card */}
           <Card className="mx-auto w-full max-w-md border-stone-200 bg-white">
             <CardContent className="space-y-5 pt-6">
               <div className="space-y-1">
@@ -128,13 +120,16 @@ export default function RegisterPage() {
                 </p>
               </div>
 
-              {err.form && (
-                <div className="rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
-                  {err.form}
+              {register.error && (
+                <div
+                  role="alert"
+                  className="rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
+                >
+                  {register.error.message}
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-3.5">
+              <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
                 <div className="space-y-1">
                   <Label htmlFor="reg-name">Full name</Label>
                   <div className="relative">
@@ -142,14 +137,14 @@ export default function RegisterPage() {
                     <Input
                       id="reg-name"
                       value={f.name}
-                      onChange={(e) => setF({ ...f, name: e.target.value })}
+                      onChange={set("name")}
                       placeholder="Your full name"
+                      autoComplete="name"
+                      maxLength={80}
                       className="pl-9"
                     />
                   </div>
-                  {err.name && (
-                    <p className="text-xs text-red-600">{err.name}</p>
-                  )}
+                  {err.name && <p className="text-xs text-red-600">{err.name}</p>}
                 </div>
 
                 <div className="space-y-1">
@@ -158,15 +153,16 @@ export default function RegisterPage() {
                     <Phone className="pointer-events-none absolute left-3 top-2.5 size-4 text-stone-400" />
                     <Input
                       id="reg-phone"
+                      type="tel"
                       value={f.phone}
-                      onChange={(e) => setF({ ...f, phone: e.target.value })}
+                      onChange={set("phone")}
                       placeholder="01712-345678"
+                      autoComplete="tel"
+                      maxLength={15}
                       className="pl-9"
                     />
                   </div>
-                  {err.phone && (
-                    <p className="text-xs text-red-600">{err.phone}</p>
-                  )}
+                  {err.phone && <p className="text-xs text-red-600">{err.phone}</p>}
                 </div>
 
                 <div className="space-y-1">
@@ -177,14 +173,14 @@ export default function RegisterPage() {
                       id="reg-email"
                       type="email"
                       value={f.email}
-                      onChange={(e) => setF({ ...f, email: e.target.value })}
+                      onChange={set("email")}
                       placeholder="you@example.com"
+                      autoComplete="email"
+                      maxLength={254}
                       className="pl-9"
                     />
                   </div>
-                  {err.email && (
-                    <p className="text-xs text-red-600">{err.email}</p>
-                  )}
+                  {err.email && <p className="text-xs text-red-600">{err.email}</p>}
                 </div>
 
                 <div className="space-y-1">
@@ -195,26 +191,22 @@ export default function RegisterPage() {
                       id="reg-password"
                       type={showPw ? "text" : "password"}
                       value={f.password}
-                      onChange={(e) => setF({ ...f, password: e.target.value })}
-                      placeholder="At least 6 characters"
+                      onChange={set("password")}
+                      placeholder="At least 8 characters"
+                      autoComplete="new-password"
+                      maxLength={72}
                       className="pl-9 pr-10"
                     />
                     <button
                       type="button"
-                      aria-label="Toggle password visibility"
+                      aria-label={showPw ? "Hide password" : "Show password"}
                       onClick={() => setShowPw((v) => !v)}
                       className="absolute right-3 top-2.5 text-stone-400 hover:text-stone-700"
                     >
-                      {showPw ? (
-                        <EyeOff className="size-4" />
-                      ) : (
-                        <Eye className="size-4" />
-                      )}
+                      {showPw ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                     </button>
                   </div>
-                  {err.password && (
-                    <p className="text-xs text-red-600">{err.password}</p>
-                  )}
+                  {err.password && <p className="text-xs text-red-600">{err.password}</p>}
                 </div>
 
                 <div className="space-y-1">
@@ -225,26 +217,24 @@ export default function RegisterPage() {
                       id="reg-confirm"
                       type={showPw ? "text" : "password"}
                       value={f.confirmPassword}
-                      onChange={(e) =>
-                        setF({ ...f, confirmPassword: e.target.value })
-                      }
+                      onChange={set("confirmPassword")}
                       placeholder="Re-enter password"
+                      autoComplete="new-password"
+                      maxLength={72}
                       className="pl-9"
                     />
                   </div>
                   {err.confirmPassword && (
-                    <p className="text-xs text-red-600">
-                      {err.confirmPassword}
-                    </p>
+                    <p className="text-xs text-red-600">{err.confirmPassword}</p>
                   )}
                 </div>
 
                 <Button
                   type="submit"
-                  disabled={submitting}
+                  disabled={register.isPending}
                   className="w-full bg-emerald-900 hover:bg-emerald-800"
                 >
-                  {submitting ? "Creating account…" : "Create account"}
+                  {register.isPending ? "Creating account…" : "Create account"}
                 </Button>
               </form>
 

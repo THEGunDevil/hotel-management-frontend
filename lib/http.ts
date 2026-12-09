@@ -1,5 +1,5 @@
 // One place that talks to the backend. Every API call goes through request().
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api";
+export const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) {
