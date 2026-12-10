@@ -7,7 +7,7 @@ function Footer() {
         <div className="flex flex-col gap-2 sm:flex-row sm:gap-8">
           <span className="flex items-center gap-2">
             <MapPin className="size-4 text-emerald-800" />
-            Station Road, Shahzadpur, Sirajganj
+            Station Road, Brahmanbaria, Sirajganj
           </span>
           <span className="flex items-center gap-2">
             <Phone className="size-4 text-emerald-800" />

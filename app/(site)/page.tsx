@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
@@ -68,7 +69,7 @@ export default function Home() {
       : freeRooms.filter((r) => r.type === typeFilter);
 
   const stayNights = valid ? nights(s.checkIn, s.checkOut) : 1;
-
+console.log(rooms.data)
   return (
     <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
       {/* Hero & Live Availability Search */}
@@ -79,7 +80,7 @@ export default function Home() {
             Direct Booking · No Hidden Fees
           </span>
           <h1 className="mt-3 max-w-2xl text-3xl font-semibold leading-tight md:text-5xl">
-            A quiet stay by the river in Shahzadpur
+            A quiet stay by the river in Brahmanbaria
           </h1>
           <p className="mt-3 max-w-xl text-base text-emerald-100">
             Clean rooms, hot water, and home-style breakfast. Pick your dates and
@@ -225,9 +226,11 @@ export default function Home() {
                 >
                   <div>
                     <div className="relative">
-                      <img
+                      <Image
                         src={r.image}
                         alt={`${r.type} room`}
+                        width={600}
+                        height={400}
                         className="h-48 w-full bg-stone-200 object-cover"
                       />
                       <span className="absolute left-3 top-3 rounded-md bg-emerald-950/85 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-xs">
@@ -272,14 +275,14 @@ export default function Home() {
           )}
         </PageState>
 
-        {/* Local Shahzadpur & Guest Account Banner */}
+        {/* Local Brahmanbaria & Guest Account Banner */}
         <section className="mt-10 grid gap-4 pt-6 md:grid-cols-2">
           <Card className="border-stone-200 bg-white">
             <CardContent className="flex h-full flex-col justify-between gap-4 pt-6">
               <div className="space-y-1.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-800">
                   <Compass className="size-4" />
-                  Explore Shahzadpur
+                  Explore Brahmanbaria
                 </span>
                 <h3 className="text-lg font-semibold">
                   Minutes from Rabindra Kachari Bari &amp; River Ghat

@@ -18,11 +18,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900 md:flex">
       <header className="flex items-center justify-between bg-emerald-950 p-4 text-white md:hidden">
-        <b>Padma Riverside Hotel</b>
+        <b>Demo Riverside Hotel</b>
         <button aria-label="Menu" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </header>
       <aside className={`${open ? "block" : "hidden"} w-full shrink-0 bg-emerald-950 p-4 text-emerald-50 md:block md:min-h-screen md:w-60`}>
-        <div className="mb-6 hidden text-lg font-semibold md:block">Padma Riverside Hotel</div>
+        <div className="mb-6 hidden text-lg font-semibold md:block">Demo Riverside Hotel</div>
         <nav className="space-y-1">
           {nav.map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} onClick={() => setOpen(false)}

@@ -64,13 +64,13 @@ const ATTRACTIONS = [
     desc: "The historic zamindar estate and museum where Rabindranath Tagore stayed and composed several celebrated works.",
   },
   {
-    name: "Shahzadpur River Ghat",
+    name: "Brahmanbaria River Ghat",
     distance: "650 m · ~8 min walk",
     category: "Riverside Walk",
     desc: "A peaceful evening stroll along the river watching traditional wooden cargo boats and sunset over the water.",
   },
   {
-    name: "Shahzadpur Handloom Haat",
+    name: "Brahmanbaria Handloom Haat",
     distance: "2.4 km · ~10 min drive",
     category: "Local Culture & Craft",
     desc: "One of Sirajganj's most famous traditional weaving markets, known for authentic handloom sarees and fabrics.",
@@ -79,7 +79,7 @@ const ATTRACTIONS = [
     name: "Baghabari River Port & Dairy Hub",
     distance: "6.5 km · ~15 min drive",
     category: "Day Trip",
-    desc: "Historic river port and the heartland of Shahzadpur's famous dairy and sweetmeat (doi & chomchom) makers.",
+    desc: "Historic river port and the heartland of Brahmanbaria's famous dairy and sweetmeat (doi & chomchom) makers.",
   },
 ];
 
@@ -94,7 +94,7 @@ export default function AmenitiesPage() {
             Comforts & Local Surroundings
           </span>
           <h1 className="mt-3 max-w-2xl text-3xl font-semibold md:text-4xl">
-            Hotel Amenities & Shahzadpur Guide
+            Hotel Amenities & Brahmanbaria Guide
           </h1>
           <p className="mt-2 max-w-xl text-emerald-100">
             Thoughtful everyday essentials inside the hotel, plus the cultural
@@ -147,7 +147,7 @@ export default function AmenitiesPage() {
               <p className="text-sm text-stone-600">
                 Our ground-floor dining room prepares fresh homestyle Bengali
                 meals using local river fish, seasonal vegetables, and
-                Shahzadpur dairy.
+                Brahmanbaria dairy.
               </p>
               <ul className="space-y-1.5 border-t border-stone-100 pt-3 text-sm text-stone-700">
                 <li className="flex justify-between">
@@ -198,12 +198,12 @@ export default function AmenitiesPage() {
           </Card>
         </section>
 
-        {/* Local Shahzadpur Guide */}
+        {/* Local Brahmanbaria Guide */}
         <section className="space-y-4">
           <div className="flex items-center gap-2">
             <Compass className="size-5 text-emerald-800" />
             <div>
-              <h2 className="text-2xl font-semibold">Explore Shahzadpur</h2>
+              <h2 className="text-2xl font-semibold">Explore Brahmanbaria</h2>
               <p className="text-sm text-stone-600">
                 Notable cultural sites and local spots near Station Road.
               </p>

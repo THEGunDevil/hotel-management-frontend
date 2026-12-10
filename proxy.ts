@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
 const STAFF_ROLES = ["staff", "admin"];
-// Optional. Example: admin.padmariverside.com
+// Optional. Example: admin.Demoriverside.com
 // When set, /admin only works on this host, and that host only shows /admin.
 const ADMIN_HOST = process.env.ADMIN_HOST;
 

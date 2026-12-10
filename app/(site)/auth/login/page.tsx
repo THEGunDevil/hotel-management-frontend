@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { loginRequest } from "@/lib/authApi";
+import { fetchCurrentUser, loginRequest } from "@/lib/authApi";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -21,28 +21,49 @@ export default function LoginPage() {
 
   const login = useMutation({
     mutationFn: loginRequest,
-    onSuccess: async (data) => {
-      // Header-এর user আবার আনুক
-      await queryClient.invalidateQueries({ queryKey: ["user"] });
-      const role = data.user?.role ?? data.role;
-      router.replace(role === "staff" || role === "admin" ? "/admin" : "/bookings");
-      router.refresh();
+
+    onSuccess: (data) => {
+      const profile = data.user;
+
+      if (!profile?.id) {
+        setFormError("Server did not return a valid user account.");
+        return;
+      }
+
+      const user = {
+        id: profile.id,
+        user_name: profile.user_name ?? "",
+        email: profile.email ?? "",
+        phone: profile.phone ?? "",
+        address: profile.address,
+        role: profile.role ?? data.role ?? "guest",
+      };
+
+      queryClient.setQueryData(["user"], user);
+      queryClient.removeQueries({ queryKey: ["bookings"] });
+
+      router.replace(
+        user.role === "admin" || user.role === "staff"
+          ? "/admin/bookings"
+          : "/my-bookings",
+      );
     },
   });
-
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFormError("");
     login.reset();
 
     const clean = identifier.trim().toLowerCase();
-    if (!clean) return setFormError("Enter your email address or phone number.");
+    if (!clean)
+      return setFormError("Enter your email address or phone number.");
     if (!password) return setFormError("Enter your password.");
 
     login.mutate({ identifier: clean, password });
   }
 
   const error = formError || login.error?.message;
+  console.log(error);
 
   return (
     <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
@@ -59,10 +80,10 @@ export default function LoginPage() {
 
             <div className="space-y-2">
               <h1 className="text-3xl font-semibold leading-tight">
-                Welcome back to Padma Riverside Hotel
+                Welcome back to Demo Riverside Hotel
               </h1>
               <p className="text-sm leading-relaxed text-emerald-100">
-                Sign in to manage your upcoming stays in Shahzadpur, check
+                Sign in to manage your upcoming stays in Brahmanbaria, check
                 payment balances, or open the staff desk.
               </p>
             </div>
@@ -82,7 +103,9 @@ export default function LoginPage() {
           <Card className="mx-auto w-full max-w-md border-stone-200 bg-white">
             <CardContent className="space-y-6 pt-6">
               <div className="space-y-1">
-                <h2 className="text-2xl font-semibold text-stone-900">Sign in</h2>
+                <h2 className="text-2xl font-semibold text-stone-900">
+                  Sign in
+                </h2>
                 <p className="text-sm text-stone-600">
                   Enter your email or phone number to continue.
                 </p>
@@ -134,7 +157,11 @@ export default function LoginPage() {
                       onClick={() => setShowPw((v) => !v)}
                       className="absolute right-3 top-2.5 text-stone-400 hover:text-stone-700"
                     >
-                      {showPw ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                      {showPw ? (
+                        <EyeOff className="size-4" />
+                      ) : (
+                        <Eye className="size-4" />
+                      )}
                     </button>
                   </div>
                 </div>

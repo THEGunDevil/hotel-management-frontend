@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { SubmitEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -24,7 +24,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [f, setF] = useState({
-    name: "",
+    user_name: "",
     phone: "",
     email: "",
     password: "",
@@ -42,16 +42,16 @@ export default function RegisterPage() {
     },
   });
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     register.reset();
 
     const next: Record<string, string> = {};
-    const name = f.name.trim();
+    const name = f.user_name.trim();
     const phone = f.phone.trim();
     const email = f.email.trim().toLowerCase();
 
-    if (name.length < 2) next.name = "Enter your full name.";
+    if (name.length < 2) next.user_name = "Enter your full name.";
     if (!/^01\d{3}-?\d{6}$/.test(phone)) {
       next.phone = "Enter a valid phone number, like 01712-345678.";
     }
@@ -66,7 +66,7 @@ export default function RegisterPage() {
     setErr(next);
     if (Object.keys(next).length > 0) return;
 
-    register.mutate({ name, phone, email, password: f.password });
+    register.mutate({ user_name:name, phone, email, password: f.password });
   }
 
   const set = (key: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -91,7 +91,7 @@ export default function RegisterPage() {
               </h1>
               <p className="text-sm leading-relaxed text-emerald-100">
                 Keep your contact details handy and look up bookings anytime
-                when visiting Shahzadpur.
+                when visiting Brahmanbaria.
               </p>
             </div>
 
@@ -136,8 +136,8 @@ export default function RegisterPage() {
                     <User className="pointer-events-none absolute left-3 top-2.5 size-4 text-stone-400" />
                     <Input
                       id="reg-name"
-                      value={f.name}
-                      onChange={set("name")}
+                      value={f.user_name}
+                      onChange={set("user_name")}
                       placeholder="Your full name"
                       autoComplete="name"
                       maxLength={80}

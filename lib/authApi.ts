@@ -1,22 +1,43 @@
 import { BASE } from "./http";
 
 export class AuthApiError extends Error {
-  constructor(message: string, public status: number) {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
     super(message);
     this.name = "AuthApiError";
   }
 }
 
-type AuthResult = { user?: { role?: string }; role?: string };
+export interface UserProfile {
+  id: string;
+  user_name: string;
+  email: string;
+  phone: string;
+  address?: string;
+  role: "guest" | "staff" | "admin";
+  created_at?: string;
+}
 
-async function post(path: string, body: unknown): Promise<AuthResult> {
+export type AuthResult = {
+  user?: Partial<UserProfile>;
+  role?: string;
+  message?: string;
+};
+
+async function send<T>(
+  method: "GET" | "POST" | "PUT" | "PATCH",
+  path: string,
+  body?: unknown,
+): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${BASE}${path}`, {
-      method: "POST",
-      credentials: "include", // httpOnly cookie নেওয়ার জন্য
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      method,
+      credentials: "include",
+      headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new AuthApiError("Can't reach the server. Check your connection.", 0);
@@ -26,21 +47,45 @@ async function post(path: string, body: unknown): Promise<AuthResult> {
   if (!res.ok) {
     const message =
       res.status === 401
-        ? "Wrong email/phone or password." // কোনটা ভুল তা বলা হয় না
+        ? "Wrong email/phone or password."
         : res.status === 429
           ? "Too many attempts. Please wait a minute and try again."
           : (data.error as string) || "Something went wrong. Please try again.";
     throw new AuthApiError(message, res.status);
   }
-  return data as AuthResult;
+
+  return data as T;
 }
 
 export const loginRequest = (v: { identifier: string; password: string }) =>
-  post("/auth/login", v);
+  send<AuthResult>("POST", "/auth/login", v);
 
 export const registerRequest = (v: {
-  name: string;
+  user_name: string;
   phone: string;
   email: string;
   password: string;
-}) => post("/auth/register", v);
+}) => send<AuthResult>("POST", "/auth/register", v);
+
+export const fetchCurrentUser = async (): Promise<UserProfile> => {
+  const res = await send<UserProfile | { user: UserProfile }>(
+    "GET",
+    "/user/me"
+  );
+
+  return "user" in res && res.user
+    ? res.user
+    : (res as UserProfile);
+};
+export const updateProfileRequest = (v: {
+  user_name: string;
+  phone: string;
+  address: string;
+}) => send<UserProfile>("PUT", "/auth/profile", v);
+
+export const changePasswordRequest = (v: {
+  current_password: string;
+  new_password: string;
+}) => send<{ message?: string }>("PUT", "/auth/password", v);
+
+export const logoutRequest = () => send<void>("POST", "/auth/logout");
