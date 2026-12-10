@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
+  Calendar,
   CalendarCheck,
   Coffee,
   Compass,
@@ -32,14 +33,18 @@ import {
 
 export default function Home() {
   const qc = useQueryClient();
-  const [chosen, setChosen] = useState({ checkIn: "", checkOut: "", guests: 1 });
+  const [chosen, setChosen] = useState({
+    checkIn: "",
+    checkOut: "",
+    guests: 1,
+  });
   const [typeFilter, setTypeFilter] = useState<string>("All");
   const [pick, setPick] = useState<Room | null>(null);
 
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
-    () => false
+    () => false,
   );
 
   const s = {
@@ -62,90 +67,127 @@ export default function Home() {
   });
 
   const freeRooms = rooms.data ?? [];
-  const roomTypes = ["All", ...Array.from(new Set(freeRooms.map((r) => r.type)))];
+  const roomTypes = [
+    "All",
+    ...Array.from(new Set(freeRooms.map((r) => r.type))),
+  ];
   const results =
     typeFilter === "All"
       ? freeRooms
       : freeRooms.filter((r) => r.type === typeFilter);
 
   const stayNights = valid ? nights(s.checkIn, s.checkOut) : 1;
-console.log(rooms.data)
   return (
     <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
       {/* Hero & Live Availability Search */}
-      <section className="bg-emerald-900 px-4 py-12 text-white md:px-10 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-950/60 px-3 py-1 text-xs font-medium text-amber-300">
+      <section className="relative overflow-hidden border-b border-emerald-950/30 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 px-4 py-12 text-white md:px-10 md:py-16">
+        <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-amber-400/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 left-12 size-80 rounded-full bg-emerald-300/10 blur-3xl" />
+
+        <div className="relative mx-auto max-w-6xl">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/25 bg-emerald-950/70 px-3.5 py-1 text-xs font-medium text-amber-300 backdrop-blur-xs">
             <Sparkles className="size-3.5" />
             Direct Booking · No Hidden Fees
           </span>
-          <h1 className="mt-3 max-w-2xl text-3xl font-semibold leading-tight md:text-5xl">
-            A quiet stay by the river in Brahmanbaria
+
+          <h1 className="mt-4 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:text-5xl">
+            A quiet stay by the{" "}
+            <span className="text-amber-300">river in Brahmanbaria</span>
           </h1>
-          <p className="mt-3 max-w-xl text-base text-emerald-100">
-            Clean rooms, hot water, and home-style breakfast. Pick your dates and
-            confirm online with an advance deposit or pay at the hotel.
+
+          <p className="mt-3 max-w-xl text-base leading-relaxed text-emerald-100/90">
+            Clean rooms, hot water, and home-style breakfast. Pick your dates
+            and confirm online with an advance deposit or pay at the hotel.
           </p>
 
           {/* Search Bar */}
-          <div className="mt-7 grid max-w-4xl gap-3 rounded-xl bg-white p-4 text-stone-900 shadow-xl sm:grid-cols-4">
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold uppercase tracking-wide text-stone-500">
-                Check-in
-              </Label>
-              <Input
-                type="date"
-                min={mounted ? today() : undefined}
-                value={s.checkIn}
-                onChange={(e) => setChosen({ ...s, checkIn: e.target.value })}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold uppercase tracking-wide text-stone-500">
-                Check-out
-              </Label>
-              <Input
-                type="date"
-                min={s.checkIn || undefined}
-                value={s.checkOut}
-                onChange={(e) => setChosen({ ...s, checkOut: e.target.value })}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold uppercase tracking-wide text-stone-500">
-                Guests
-              </Label>
-              <Input
-                type="number"
-                min={1}
-                max={6}
-                value={s.guests}
-                onChange={(e) =>
-                  setChosen({ ...s, guests: Math.max(1, +e.target.value || 1) })
-                }
-              />
-            </div>
-            <div className="flex items-end">
-              <a href="#rooms" className="w-full">
-                <Button className="w-full bg-emerald-900 hover:bg-emerald-800">
-                  See {valid && !rooms.isLoading ? `${freeRooms.length} available` : "rooms"}
-                </Button>
-              </a>
+          <div className="mt-8 max-w-5xl rounded-2xl border border-stone-200/90 bg-white/95 p-4 text-stone-900 shadow-2xl ring-1 ring-black/5 backdrop-blur-xs sm:p-5">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.75fr_auto] lg:items-end lg:gap-0 lg:divide-x lg:divide-stone-200/80">
+              <div className="space-y-1.5 lg:pr-4">
+                <Label className="justify-between">
+                  <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                    <Calendar className="size-3.5 text-emerald-800" />
+                    Check-in
+                  </span>
+                  <span className="text-xs">
+                    MM-DD-YYYY
+                  </span>
+                </Label>
+                <Input
+                  type="date"
+                  min={mounted ? today() : undefined}
+                  value={s.checkIn}
+                  onChange={(e) => setChosen({ ...s, checkIn: e.target.value })}
+                  className="h-11 rounded-xl border-stone-300 bg-stone-50/80 font-medium shadow-2xs transition-colors focus-visible:border-emerald-800 focus-visible:bg-white focus-visible:ring-emerald-800"
+                />
+              </div>
+
+              <div className="space-y-1.5 lg:px-4">
+                <Label className="justify-between">
+                  <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                    <Calendar className="size-3.5 text-emerald-800" />
+                    Check-out
+                  </span>
+                  <span className="text-xs">
+                    MM-DD-YYYY
+                  </span>
+                </Label>
+                <Input
+                  type="date"
+                  min={s.checkIn || undefined}
+                  value={s.checkOut}
+                  onChange={(e) =>
+                    setChosen({ ...s, checkOut: e.target.value })
+                  }
+                  className="h-11 rounded-xl border-stone-300 bg-stone-50/80 font-medium shadow-2xs transition-colors focus-visible:border-emerald-800 focus-visible:bg-white focus-visible:ring-emerald-800"
+                />
+              </div>
+
+              <div className="space-y-1.5 lg:px-4">
+                <Label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                  <Users className="size-3.5 text-emerald-800" />
+                  Guests
+                </Label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={6}
+                  value={s.guests}
+                  onChange={(e) =>
+                    setChosen({
+                      ...s,
+                      guests: Math.max(1, +e.target.value || 1),
+                    })
+                  }
+                  className="h-11 rounded-xl border-stone-300 bg-stone-50/80 font-medium shadow-2xs transition-colors focus-visible:border-emerald-800 focus-visible:bg-white focus-visible:ring-emerald-800"
+                />
+              </div>
+
+              <div className="flex items-end lg:pl-4">
+                <a href="#rooms" className="w-full lg:w-auto">
+                  <Button className="h-11 w-full whitespace-nowrap rounded-xl bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 px-6 font-semibold text-white shadow-md transition-all hover:from-emerald-900 hover:to-teal-800 hover:shadow-lg">
+                    See{" "}
+                    {valid && !rooms.isLoading
+                      ? `${freeRooms.length} available`
+                      : "rooms"}
+                  </Button>
+                </a>
+              </div>
             </div>
           </div>
 
           {/* Quick Trust Badges */}
-          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-emerald-200">
-            <span className="flex items-center gap-1.5">
-              <Coffee className="size-4 text-amber-300" />
+          <div className="mt-6 flex flex-wrap gap-3 text-xs font-medium text-emerald-100">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 backdrop-blur-xs">
+              <Coffee className="size-3.5 text-amber-300" />
               Complimentary breakfast included
             </span>
-            <span className="flex items-center gap-1.5">
-              <Wifi className="size-4 text-amber-300" />
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 backdrop-blur-xs">
+              <Wifi className="size-3.5 text-amber-300" />
               High-speed Wi-Fi in all rooms
             </span>
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="size-4 text-amber-300" />
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 backdrop-blur-xs">
+              <ShieldCheck className="size-3.5 text-amber-300" />
               24/7 generator backup &amp; front desk
             </span>
           </div>
@@ -207,11 +249,14 @@ console.log(rooms.data)
                   No rooms match these dates or filters
                 </p>
                 <p className="text-sm text-stone-600">
-                  Try selecting different dates, fewer guests, or resetting the room
-                  type filter.
+                  Try selecting different dates, fewer guests, or resetting the
+                  room type filter.
                 </p>
                 {typeFilter !== "All" && (
-                  <Button variant="outline" onClick={() => setTypeFilter("All")}>
+                  <Button
+                    variant="outline"
+                    onClick={() => setTypeFilter("All")}
+                  >
                     Show all room types
                   </Button>
                 )}
@@ -258,7 +303,8 @@ console.log(rooms.data)
                         <span className="text-xs text-stone-500">/ night</span>
                         <br />
                         <span className="text-xs font-medium text-emerald-800">
-                          {bdt(r.price * stayNights)} total ({nightsText(stayNights)})
+                          {bdt(r.price * stayNights)} total (
+                          {nightsText(stayNights)})
                         </span>
                       </span>
                       <Button

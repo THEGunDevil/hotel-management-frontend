@@ -18,7 +18,7 @@ export interface Profile {
   address?: string;
   avatar_url?: string | null;
   role?: UserRole;
-  updatedAt?: string;
+  updated_at?: string;
 }
 export type RoomStatus = "Available" | "Occupied" | "Maintenance";
 export type BookingStatus =
@@ -39,17 +39,18 @@ export interface Room {
 }
 export interface Booking {
   id: string;
-  guestId?: string;
+  booking_reference: string;
+  guest_id?: string;
   guest: string;
   phone: string;
-  roomId: string;
-  checkIn: string;
-  checkOut: string;
+  room_id: string;
+  check_in: string;
+  check_out: string;
   total: number;
   extra?: number;
-  extraNote?: string;
+  extra_note?: string;
   status: BookingStatus;
-  paymentPlan: PaymentPlan;
-  depositMethod?: "Cash" | "Card" | "Mobile Banking";
-  createdAt?: string;
+  payment_plan: PaymentPlan;
+  deposit_method?: "Cash" | "Card" | "Mobile Banking";
+  created_at?: string;
 }

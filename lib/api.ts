@@ -5,7 +5,7 @@ import type {
   PaymentPlan,
   Room,
 } from "@/models/user";
-import { request } from "./http";
+import { BASE, request } from "./http";
 
 export type { Booking, BookingStatus, PaymentKind, PaymentPlan, Room };
 
@@ -48,11 +48,11 @@ export type AvailabilityQuery = {
 export type NewBooking = {
   guest: string;
   phone: string;
-  roomId: string;
-  checkIn: string;
-  checkOut: string;
-  paymentPlan: PaymentPlan;
-  depositMethod?: PayMethod;
+  room_id: string;
+  check_in: string;
+  check_out: string;
+  payment_plan: PaymentPlan;
+  deposit_method?: PayMethod;
 };
 
 // ---------- Calls to the backend ----------
@@ -139,3 +139,31 @@ export const balanceOf = (b: Booking, payments: Payment[]) =>
   dueOf(b) - paidOf(payments, b.id);
 export const payStatus = (due: number, paid: number): PayStatus =>
   paid <= 0 ? "Unpaid" : paid >= due ? "Paid" : "Partially Paid";
+
+export async function lookupGuestBooking(input: {
+  phone: string;
+  booking_reference: string;
+}): Promise<Booking> {
+  const res = await fetch(`${BASE}/bookings/lookup`, {
+    method: "POST",
+    credentials: "omit",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(input),
+  });
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new Error(
+      data.error || "Reservation not found. Check your details."
+    );
+  }
+
+  if (!data.booking) {
+    throw new Error("The server did not return a booking.");
+  }
+
+  return data.booking as Booking;
+}

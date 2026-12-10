@@ -94,11 +94,11 @@ export function ReserveDialog({
       await createBooking({
         guest: f.guest.trim(),
         phone: f.phone.trim(),
-        roomId: room.id,
-        checkIn,
-        checkOut,
-        paymentPlan: plan,
-        depositMethod: plan === "Advance deposit" ? method : undefined,
+        room_id:room.id,
+        check_in:checkIn,
+        check_out:checkOut,
+        payment_plan: plan,
+        deposit_method: plan === "Advance deposit" ? method : undefined,
       });
       return { plan, deposit, method };
     },
