@@ -15,12 +15,12 @@ export function RecentBookings({ bookings, rooms }: { bookings: Booking[]; rooms
             {bookings.slice(0, 5).map((b) => (
               <li key={b.id} className="flex justify-between py-2 text-sm">
                 <span>
-                  <b>{b.guest}</b> · Room {roomNo(b.roomId)}
-                  <br /><span className="text-stone-500">{b.checkIn} to {b.checkOut}</span>
+                  <b>{b.guest}</b> · Room {roomNo(b.room_id)}
+                  <br /><span className="text-stone-500">{b.check_in} to {b.check_out}</span>
                 </span>
                 <span className="text-right">
                   {bdt(b.total)}
-                  <br /><span className="text-stone-500">{b.status} · {b.paymentPlan}</span>
+                  <br /><span className="text-stone-500">{b.status} · {b.payment_plan}</span>
                 </span>
               </li>
             ))}

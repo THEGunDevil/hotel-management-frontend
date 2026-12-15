@@ -12,36 +12,68 @@ import { useAvailableRooms, useCreateBooking, useSettings } from "@/lib/queries"
 export function BookingDialog({ onClose }: { onClose: () => void }) {
   const settings = useSettings();
   const create = useCreateBooking();
-  const [f, setF] = useState({ guest: "", phone: "", roomId: "", checkIn: today(), checkOut: "" });
+  const [f, setF] = useState({ guest: "", phone: "", roomId: "", check_in: today(), check_out: "" });
   const [plan, setPlan] = useState<PaymentPlan>("Pay at hotel");
   const [method, setMethod] = useState<PayMethod>("Cash");
   const [err, setErr] = useState("");
 
-  const valid = f.checkOut > f.checkIn;
+  const valid = f.check_out > f.check_in;
   // The backend says which rooms are free. guests = 1 because staff pick the room themselves.
-  const available = useAvailableRooms({ checkIn: f.checkIn, checkOut: f.checkOut, guests: 1 }, valid);
+  const available = useAvailableRooms({ check_in: f.check_in, check_out: f.check_out, guests: 1 }, valid);
   const options = valid ? (available.data ?? []) : [];
   const room = options.find((r) => r.id === f.roomId);
 
   // These are previews. The backend works out the real total and deposit.
-  const total = room ? nights(f.checkIn, f.checkOut) * room.price : 0;
+  const total = room ? nights(f.check_in, f.check_out) * room.price : 0;
   const percent = settings.data?.depositPercent ?? 30;
   const advance = depositFor(total, percent);
 
-  const submit = () => {
-    if (f.guest.trim().length < 2) return setErr("Enter the guest's name.");
-    if (!/^01\d{3}-?\d{6}$/.test(f.phone)) return setErr("Enter a valid phone number, like 01712-345678.");
-    if (!valid) return setErr("Check-out must be after check-in.");
-    if (!room) return setErr("Select an available room.");
-    setErr("");
-    create.mutate(
-      { ...f, paymentPlan: plan, depositMethod: plan === "Advance deposit" ? method : undefined },
-      {
-        onSuccess: () => { toast.success(plan === "Advance deposit" ? "Booking created with advance deposit" : "Booking created"); onClose(); },
-        onError: (e) => setErr(e.message),
+
+const submit = () => {
+  if (f.guest.trim().length < 2) {
+    return setErr("Enter the guest's name.");
+  }
+
+  if (!/^01\d{3}-?\d{6}$/.test(f.phone)) {
+    return setErr("Enter a valid phone number, like 01712-345678.");
+  }
+
+  if (!valid) {
+    return setErr("Check-out must be after check-in.");
+  }
+
+  if (!room) {
+    return setErr("Select an available room.");
+  }
+
+  setErr("");
+
+  create.mutate(
+    {
+      guest: f.guest,
+      phone: f.phone,
+      room_id: f.roomId,
+      check_in: f.check_in,
+      check_out: f.check_out,
+      payment_plan: plan,
+      ...(plan === "Advance deposit" && {
+        deposit_method: method,
+      }),
+    },
+    {
+      onSuccess: () => {
+        toast.success(
+          plan === "Advance deposit"
+            ? "Booking created with advance deposit"
+            : "Booking created"
+        );
+        onClose();
       },
-    );
-  };
+      onError: (e) => setErr(e.message),
+    }
+  );
+};
+
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -53,9 +85,9 @@ export function BookingDialog({ onClose }: { onClose: () => void }) {
           <div className="space-y-1"><Label>Phone</Label>
             <Input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
           <div className="space-y-1"><Label>Check-in</Label>
-            <Input type="date" min={today()} value={f.checkIn} onChange={(e) => setF({ ...f, checkIn: e.target.value, roomId: "" })} /></div>
+            <Input type="date" min={today()} value={f.check_in} onChange={(e) => setF({ ...f, check_in: e.target.value, roomId: "" })} /></div>
           <div className="space-y-1"><Label>Check-out</Label>
-            <Input type="date" min={f.checkIn} value={f.checkOut} onChange={(e) => setF({ ...f, checkOut: e.target.value, roomId: "" })} /></div>
+            <Input type="date" min={f.check_in} value={f.check_out} onChange={(e) => setF({ ...f, check_out: e.target.value, roomId: "" })} /></div>
 
           <div className="col-span-2 space-y-1"><Label>Available room</Label>
             <Select
@@ -65,7 +97,7 @@ export function BookingDialog({ onClose }: { onClose: () => void }) {
               disabled={!valid}
             >
               <SelectTrigger>
-                <SelectValue placeholder={!valid ? "Pick dates first" : available.isFetching ? "Checking rooms…" : options.length ? "Choose a room" : "No rooms free for these dates"} />
+                <SelectValue placeholder={!valid ? "Pick dates first" : available.isFetching ? "check_ing rooms…" : options.length ? "Choose a room" : "No rooms free for these dates"} />
               </SelectTrigger>
               <SelectContent>
                 {options.map((r) => <SelectItem key={r.id} value={r.id}>Room {r.number} · {r.type} · {bdt(r.price)}</SelectItem>)}
@@ -93,7 +125,7 @@ export function BookingDialog({ onClose }: { onClose: () => void }) {
 
         {room && (
           <div className="space-y-1 text-sm">
-            <p>{nightsText(nights(f.checkIn, f.checkOut))} × {bdt(room.price)} = <b>{bdt(total)}</b></p>
+            <p>{nightsText(nights(f.check_in, f.check_out))} × {bdt(room.price)} = <b>{bdt(total)}</b></p>
             {plan === "Advance deposit"
               ? <p className="text-stone-600">Deposit now about <b>{bdt(advance)}</b> · Balance at hotel about <b>{bdt(total - advance)}</b></p>
               : <p className="text-stone-600">Collect <b>{bdt(total)}</b> at the hotel.</p>}

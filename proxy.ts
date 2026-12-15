@@ -24,7 +24,7 @@ async function readPayload(token: string | undefined) {
 
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const host = request.headers.get("host") ?? "";
+  const host = request.nextUrl.hostname.toLowerCase();
   const payload = await readPayload(request.cookies.get("access_token")?.value);
 
   if (payload?.is_banned) return redirectTo("/banned", request);

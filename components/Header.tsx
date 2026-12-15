@@ -46,9 +46,6 @@ function Header() {
     { href: "/amenities", label: "Amenities & Guide" },
     { href: "/my-bookings", label: "My Bookings" },
   ];
-
-  const isStaff = user?.role === "staff" || user?.role === "admin";
-
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-emerald-900 bg-emerald-950 px-4 py-4 text-white md:px-10">
@@ -76,19 +73,6 @@ function Header() {
                 {label}
               </Link>
             ))}
-
-            {isStaff && (
-              <Link
-                href="/admin"
-                className={`font-medium transition-colors ${
-                  isActive("/admin")
-                    ? "text-amber-300"
-                    : "text-amber-200 hover:text-white"
-                }`}
-              >
-                Admin
-              </Link>
-            )}
           </nav>
 
           <div className="flex items-center gap-3">

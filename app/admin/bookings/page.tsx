@@ -61,16 +61,28 @@ export default function Bookings() {
   const [filter, setFilter] = useState<string>("all");
   const [open, setOpen] = useState(false);
   const [cancel, setCancel] = useState<Booking | null>(null);
-  const m = useMutation({
-    mutationFn: (v: { id: string; s: BookingStatus }) =>
-      setBookingStatus(v.id, v.s),
-    onSuccess: (_, v) => {
-      ["bookings", "rooms", "activities"].forEach((k) =>
-        qc.invalidateQueries({ queryKey: [k] }),
-      );
-      toast.success(`Marked ${v.s}`);
-    },
-  });
+const m = useMutation({
+  mutationFn: (v: { id: string; s: BookingStatus }) =>
+    setBookingStatus(v.id, v.s),
+
+  onSuccess: (_, v) => {
+    ["bookings", "rooms", "activities"].forEach((k) =>
+      qc.invalidateQueries({ queryKey: [k] }),
+    );
+
+    toast.success(`Marked ${v.s}`);
+  },
+
+  onError: (error) => {
+    toast.error(
+      error instanceof Error
+        ? error.message
+        : "Failed to update booking status",
+    );
+    console.log(error);
+    
+  },
+});
   const num = (id: string) =>
     rooms.data?.find((r) => r.id === id)?.number ?? "?";
   const paidFor = (id: string) =>
@@ -80,7 +92,7 @@ export default function Bookings() {
   const rows = (bookings.data ?? []).filter(
     (b) =>
       (filter === "all" || b.status === filter) &&
-      `${b.guest} ${b.phone} ${num(b.roomId)}`
+      `${b.guest} ${b.phone} ${num(b.room_id)}`
         .toLowerCase()
         .includes(q.toLowerCase()),
   );
@@ -143,17 +155,17 @@ export default function Bookings() {
                       <b>{b.guest}</b>
                       <div className="text-xs text-stone-500">{b.phone}</div>
                     </TableCell>
-                    <TableCell>{num(b.roomId)}</TableCell>
+                    <TableCell>{num(b.room_id)}</TableCell>
                     <TableCell className="whitespace-nowrap">
-                      {b.checkIn} to {b.checkOut}
+                      {b.check_in} to {b.check_out}
                     </TableCell>
                     <TableCell>{bdt(b.total)}</TableCell>
                     <TableCell>
-                      <div className="text-sm">{b.paymentPlan}</div>
+                      <div className="text-sm">{b.payment_plan}</div>
                       <div className="text-xs text-stone-500">
                         {balance <= 0
                           ? "Paid in full"
-                          : b.paymentPlan === "Advance deposit"
+                          : b.payment_plan === "Advance deposit"
                             ? `${bdt(depositOf(payments.data ?? [], b.id))} deposit · ${bdt(balance)} balance`
                             : `No deposit · ${bdt(balance)} due at hotel`}
                       </div>

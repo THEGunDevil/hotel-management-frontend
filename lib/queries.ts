@@ -6,7 +6,7 @@ import type { AvailabilityQuery, BookingStatus } from "./api";
 // ---------- Query keys: one list, so nothing is typed twice ----------
 export const keys = {
   rooms: ["rooms"] as const,
-  availableRooms: (q: AvailabilityQuery) => ["rooms", "available", q.checkIn, q.checkOut, q.guests] as const,
+  availableRooms: (q: AvailabilityQuery) => ["rooms", "available", q.check_in, q.check_out, q.guests] as const,
   bookings: ["bookings"] as const,
   guests: ["guests"] as const,
   payments: ["payments"] as const,

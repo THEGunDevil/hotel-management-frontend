@@ -40,8 +40,8 @@ export interface Settings {
 export type RoomStatus = Room["status"]; // so old imports of RoomStatus from this file keep working
 export type RoomInput = Omit<Room, "id"> & { id?: string };
 export type AvailabilityQuery = {
-  checkIn: string;
-  checkOut: string;
+  check_in: string;
+  check_out: string;
   guests: number;
 };
 // What the website sends. No total, no status, no deposit amount: the backend works those out.
@@ -156,9 +156,7 @@ export async function lookupGuestBooking(input: {
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    throw new Error(
-      data.error || "Reservation not found. Check your details."
-    );
+    throw new Error(data.error || "Reservation not found. Check your details.");
   }
 
   if (!data.booking) {

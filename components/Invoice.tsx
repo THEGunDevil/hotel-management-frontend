@@ -67,7 +67,9 @@ export function Invoice({
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <Building2 className="size-4 text-amber-300" />
-                  <b className="text-base font-bold">{settings.data.hotelName}</b>
+                  <b className="text-base font-bold">
+                    {settings.data.hotelName}
+                  </b>
                 </div>
                 <p className="text-xs text-emerald-100/85">
                   {settings.data.address} · {settings.data.phone}
@@ -81,7 +83,9 @@ export function Invoice({
             {/* Guest & Stay Info */}
             <div className="rounded-xl border border-stone-200/80 bg-stone-50/80 p-3.5 text-xs text-stone-700">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <b className="text-sm font-semibold text-stone-950">{b.guest}</b>
+                <b className="text-sm font-semibold text-stone-950">
+                  {b.guest}
+                </b>
                 <span className="font-medium text-stone-600">{b.phone}</span>
               </div>
               <p className="mt-1.5 text-stone-600">

@@ -10,8 +10,8 @@ export function StatsGrid({ rooms, bookings }: { rooms: Room[]; bookings: Bookin
     { label: "Total rooms", value: rooms.length, icon: BedDouble },
     { label: "Available rooms", value: rooms.filter((r) => r.status === "Available").length, icon: DoorOpen },
     { label: "Occupied rooms", value: rooms.filter((r) => r.status === "Occupied").length, icon: BedDouble },
-    { label: "Check-ins today", value: notCancelled.filter((b) => b.checkIn === t).length, icon: LogIn },
-    { label: "Check-outs today", value: notCancelled.filter((b) => b.checkOut === t).length, icon: LogOut },
+    { label: "Check-ins today", value: notCancelled.filter((b) => b.check_in === t).length, icon: LogIn },
+    { label: "Check-outs today", value: notCancelled.filter((b) => b.check_out === t).length, icon: LogOut },
     { label: "Total bookings", value: bookings.length, icon: CalendarCheck },
     { label: "Total revenue", value: bdt(notCancelled.reduce((sum, b) => sum + b.total, 0)), icon: Wallet },
   ];
