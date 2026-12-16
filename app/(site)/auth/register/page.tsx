@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { registerRequest } from "@/lib/authApi";
+import { loginRequest, registerRequest } from "@/lib/authApi";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -37,10 +37,14 @@ export default function RegisterPage() {
   const [err, setErr] = useState<Record<string, string>>({});
 
   const register = useMutation({
-    mutationFn: registerRequest,
+    // Log in right after registering: sending the code needs a session.
+    mutationFn: async (v: Parameters<typeof registerRequest>[0]) => {
+      await registerRequest(v);
+      await loginRequest({ identifier: v.email, password: v.password });
+    },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["user"] });
-      router.replace("/");
+      router.replace("/auth/verify");
       router.refresh();
     },
   });

@@ -26,29 +26,31 @@ import {
   Room,
   bdt,
   createBooking,
-  depositFor,
+  calculateDepositAmount,
   getSettings,
   nights,
   nightsText,
 } from "@/lib/api";
 
-const depositMethods: PayMethod[] = ["Card", "Mobile Banking"];
+// const depositMethods: PayMethod[] = ["Card", "Mobile Banking"];
+const depositMethods: PayMethod[] = ["Cash", "Mobile Banking"];
 
 export function ReserveDialog({
   room,
-  checkIn,
-  checkOut,
+  check_in,
+  check_out,
   onClose,
 }: {
   room: Room;
-  checkIn: string;
-  checkOut: string;
+  check_in: string;
+  check_out: string;
   onClose: () => void;
 }) {
   const qc = useQueryClient();
   const settings = useQuery({ queryKey: ["settings"], queryFn: getSettings });
-  const [plan, setPlan] = useState<PaymentPlan>("Advance deposit");
-  const [method, setMethod] = useState<PayMethod>("Card");
+  // const [plan, setPlan] = useState<PaymentPlan>("Advance deposit");
+  const [plan, setPlan] = useState<PaymentPlan>("Pay at hotel");
+  const [method, setMethod] = useState<PayMethod>("Cash");
   const [err, setErr] = useState<Record<string, string>>({});
   const [receipt, setReceipt] = useState<{
     plan: PaymentPlan;
@@ -69,13 +71,15 @@ export function ReserveDialog({
         phone:
           prev.phone ||
           saved.phone ||
-          (typeof saved.identifier === "string" && /^01\d/.test(saved.identifier)
+          (typeof saved.identifier === "string" &&
+          /^01\d/.test(saved.identifier)
             ? saved.identifier
             : ""),
         email:
           prev.email ||
           saved.email ||
-          (typeof saved.identifier === "string" && saved.identifier.includes("@")
+          (typeof saved.identifier === "string" &&
+          saved.identifier.includes("@")
             ? saved.identifier
             : ""),
       };
@@ -84,28 +88,32 @@ export function ReserveDialog({
     }
   });
 
-  const total = nights(checkIn, checkOut) * room.price;
-  const percent = settings.data?.depositPercent ?? 30;
-  const advance = depositFor(total, percent);
+  const total = nights(check_in, check_out) * room.price;
+  const percent = settings.data?.deposit_percent ?? 30;
+  const advance = calculateDepositAmount(total, percent);
   const deposit = plan === "Advance deposit" ? advance : 0;
 
   const book = useMutation({
     mutationFn: async () => {
       await createBooking({
-        guest: f.guest.trim(),
+        user_name: f.guest.trim(),
         phone: f.phone.trim(),
-        room_id:room.id,
-        check_in:checkIn,
-        check_out:checkOut,
+        room_id: room.id,
+        check_in: check_in,
+        check_out: check_out,
         payment_plan: plan,
         deposit_method: plan === "Advance deposit" ? method : undefined,
       });
       return { plan, deposit, method };
     },
     onSuccess: (saved) => {
-      ["bookings", "activities", "payments", "available-rooms", "rooms"].forEach(
-        (k) => qc.invalidateQueries({ queryKey: [k] })
-      );
+      [
+        "bookings",
+        "activities",
+        "payments",
+        "available-rooms",
+        "rooms",
+      ].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
       setReceipt(saved);
     },
     onError: (e: Error) => setErr({ form: e.message }),
@@ -140,7 +148,7 @@ export function ReserveDialog({
     value: PaymentPlan,
     icon: React.ReactNode,
     title: string,
-    children: React.ReactNode
+    children: React.ReactNode,
   ) => (
     <button
       type="button"
@@ -175,14 +183,14 @@ export function ReserveDialog({
               <p className="text-sm text-stone-600">
                 Thank you, {f.guest}. We received your{" "}
                 <b>{bdt(receipt.deposit)}</b> advance deposit by{" "}
-                {receipt.method}. Room {room.number} is booked for {checkIn} to{" "}
-                {checkOut}. Please pay <b>{bdt(total - receipt.deposit)}</b> at
+                {receipt.method}. Room {room.number} is booked for {check_in} to{" "}
+                {check_out}. Please pay <b>{bdt(total - receipt.deposit)}</b> at
                 the hotel when you arrive.
               </p>
             ) : (
               <p className="text-sm text-stone-600">
-                Thank you, {f.guest}. We saved Room {room.number} for {checkIn}{" "}
-                to {checkOut}. We will call you on {f.phone} to confirm, and
+                Thank you, {f.guest}. We saved Room {room.number} for {check_in}{" "}
+                to {check_out}. We will call you on {f.phone} to confirm, and
                 you can pay <b>{bdt(total)}</b> at the hotel.
               </p>
             )}
@@ -201,8 +209,8 @@ export function ReserveDialog({
               </DialogTitle>
             </DialogHeader>
             <p className="text-sm text-stone-600">
-              {checkIn} to {checkOut} · {nightsText(nights(checkIn, checkOut))} ·{" "}
-              <b>{bdt(total)}</b>
+              {check_in} to {check_out} ·{" "}
+              {nightsText(nights(check_in, check_out))} · <b>{bdt(total)}</b>
             </p>
 
             <div className="space-y-3">
@@ -214,22 +222,22 @@ export function ReserveDialog({
             <div className="space-y-2">
               <Label>How would you like to pay?</Label>
               <div className="grid gap-2 sm:grid-cols-2">
-                {option(
+                {/* {option(
                   "Advance deposit",
                   <Wallet className="size-4 text-emerald-700" />,
                   "Advance deposit",
                   <>
                     Pay {bdt(advance)} now · {bdt(total - advance)} at the hotel
                   </>
-                )}
+                )} */}
                 {option(
                   "Pay at hotel",
                   <Building2 className="size-4 text-stone-600" />,
                   "Pay at hotel",
-                  <>No payment now · {bdt(total)} at check-in</>
+                  <>No payment now · {bdt(total)} at check-in</>,
                 )}
               </div>
-              {plan === "Advance deposit" && (
+              {/* {plan === "Advance deposit" && (
                 <div className="space-y-1">
                   <Label>Deposit payment method</Label>
                   <Select
@@ -248,13 +256,13 @@ export function ReserveDialog({
                     </SelectContent>
                   </Select>
                 </div>
-              )}
+              )} */}
             </div>
 
             <div className="space-y-1 rounded-md bg-stone-100 p-3 text-sm">
               <div className="flex justify-between">
                 <span>
-                  {nightsText(nights(checkIn, checkOut))} × {bdt(room.price)}
+                  {nightsText(nights(check_in, check_out))} × {bdt(room.price)}
                 </span>
                 <b>{bdt(total)}</b>
               </div>
@@ -289,10 +297,10 @@ export function ReserveDialog({
                 {settings.isLoading
                   ? "Loading…"
                   : book.isPending
-                  ? "Booking…"
-                  : plan === "Advance deposit"
-                  ? `Pay ${bdt(advance)} & confirm`
-                  : "Request booking"}
+                    ? "Booking…"
+                    : plan === "Advance deposit"
+                      ? `Pay ${bdt(advance)} & confirm`
+                      : "Request booking"}
               </Button>
             </DialogFooter>
           </>

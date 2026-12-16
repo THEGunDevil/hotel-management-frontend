@@ -25,6 +25,7 @@ export type BookingStatus =
   "Pending" | "Confirmed" | "Checked-in" | "Checked-out" | "Cancelled";
 // How the guest settles the bill. "Advance deposit" means part is paid when
 // booking, and the rest is collected at the hotel.
+// export type PaymentPlan = "Pay at hotel" | "Advance deposit";
 export type PaymentPlan = "Pay at hotel" | "Advance deposit";
 export type PaymentKind = "Deposit" | "Payment";
 export interface Room {

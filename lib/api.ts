@@ -14,7 +14,7 @@ export type PayMethod = "Cash" | "Card" | "Mobile Banking";
 export type PayStatus = "Paid" | "Partially Paid" | "Unpaid";
 export interface Payment {
   id: string;
-  bookingId: string;
+  booking_id: string;
   amount: number;
   method: PayMethod;
   date: string;
@@ -28,14 +28,14 @@ export interface Guest {
   address: string;
 }
 export interface Settings {
-  hotelName: string;
+  hotel_name: string;
   phone: string;
   email: string;
   address: string;
   currency: "BDT";
-  adminName: string;
-  adminEmail: string;
-  depositPercent: number;
+  admin_name: string;
+  admin_email: string;
+  deposit_percent: number;
 }
 export type RoomStatus = Room["status"]; // so old imports of RoomStatus from this file keep working
 export type RoomInput = Omit<Room, "id"> & { id?: string };
@@ -46,7 +46,7 @@ export type AvailabilityQuery = {
 };
 // What the website sends. No total, no status, no deposit amount: the backend works those out.
 export type NewBooking = {
-  guest: string;
+  user_name: string;
   phone: string;
   room_id: string;
   check_in: string;
@@ -74,7 +74,7 @@ export const setBookingStatus = (id: string, status: BookingStatus) =>
     method: "PATCH",
     body: { status },
   });
-export const checkOut = (id: string, extra: number, extraNote: string) =>
+export const check_out = (id: string, extra: number, extraNote: string) =>
   request<Booking>(`/bookings/${id}/check-out`, {
     method: "POST",
     body: { extra, extraNote },
@@ -120,20 +120,20 @@ export const today = () => iso(0);
 export const tomorrow = () => iso(1);
 
 // A preview only. The backend works out the real deposit.
-export const depositFor = (total: number, percent: number) =>
+export const calculateDepositAmount = (total: number, percent: number) =>
   total <= 0
     ? 0
     : Math.min(total - 1, Math.max(0, Math.round((total * percent) / 100)));
-
+    
 // Money maths on data the backend already sent (these take the payments list now)
 export const dueOf = (b: Booking) => b.total + (b.extra ?? 0);
 export const paidOf = (payments: Payment[], bookingId: string) =>
   payments
-    .filter((p) => p.bookingId === bookingId)
+    .filter((p) => p.booking_id === bookingId)
     .reduce((s, p) => s + p.amount, 0);
 export const depositOf = (payments: Payment[], bookingId: string) =>
   payments
-    .filter((p) => p.bookingId === bookingId && p.kind === "Deposit")
+    .filter((p) => p.booking_id === bookingId && p.kind === "Deposit")
     .reduce((s, p) => s + p.amount, 0);
 export const balanceOf = (b: Booking, payments: Payment[]) =>
   dueOf(b) - paidOf(payments, b.id);

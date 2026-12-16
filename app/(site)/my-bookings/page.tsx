@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -50,12 +49,10 @@ import {
   setBookingStatus,
 } from "@/lib/api";
 
-import {
-  AuthApiError,
-  fetchCurrentUser,
-} from "@/lib/authApi";
+import { AuthApiError, fetchCurrentUser } from "@/lib/authApi";
 
 import { formatDateLabel } from "@/lib/helpers";
+import { error } from "console";
 
 type FilterTab = "all" | "active" | "history";
 
@@ -80,9 +77,8 @@ function asBookings(data: unknown): Booking[] {
 }
 
 function bookingReference(booking: Booking) {
-  const reference = (
-    booking as Booking & { booking_reference?: string }
-  ).booking_reference;
+  const reference = (booking as Booking & { booking_reference?: string })
+    .booking_reference;
 
   return reference || `#${booking.id.slice(0, 8).toUpperCase()}`;
 }
@@ -105,10 +101,7 @@ export default function MyBookingsPage() {
       try {
         return await fetchCurrentUser();
       } catch (error) {
-        if (
-          error instanceof AuthApiError &&
-          error.status === 401
-        ) {
+        if (error instanceof AuthApiError && error.status === 401) {
           return null;
         }
 
@@ -121,15 +114,11 @@ export default function MyBookingsPage() {
 
   const user = userQuery.data ?? null;
 
-  const isStaff =
-    user?.role === "staff" || user?.role === "admin";
+  const isStaff = user?.role === "staff" || user?.role === "admin";
 
   // Registered user bookings
   const bookingsQuery = useQuery({
-    queryKey: [
-      "bookings",
-      user?.id ?? user?.phone ?? "none",
-    ],
+    queryKey: ["bookings", user?.id ?? user?.phone ?? "none"],
     enabled: !userQuery.isLoading && !!user,
     queryFn: async () => {
       const list = asBookings(await getBookings());
@@ -139,9 +128,7 @@ export default function MyBookingsPage() {
 
       const mine = digits(user.phone);
 
-      return list.filter(
-        (booking) => digits(booking.phone) === mine,
-      );
+      return list.filter((booking) => digits(booking.phone) === mine);
     },
   });
 
@@ -162,8 +149,7 @@ export default function MyBookingsPage() {
 
   // Cancel booking
   const cancelMutation = useMutation({
-    mutationFn: (id: string) =>
-      setBookingStatus(id, "Cancelled"),
+    mutationFn: (id: string) => setBookingStatus(id, "Cancelled"),
 
     onSuccess: async () => {
       setCancelTarget(null);
@@ -185,20 +171,16 @@ export default function MyBookingsPage() {
       ? [guestLookup.data]
       : [];
 
-  const rooms = Array.isArray(roomsQuery.data)
-    ? roomsQuery.data
-    : [];
+  const rooms = Array.isArray(roomsQuery.data) ? roomsQuery.data : [];
 
   const getRoomDetails = (roomId: string) =>
     rooms.find((room) => room.id === roomId);
 
   const isActiveStatus = (status: string) =>
-    status === "Pending" ||
-    status === "Confirmed" ||
-    status === "Checked-in";
+    status === "Pending" || status === "Confirmed" || status === "Checked-in";
 
-  const activeCount = bookings.filter(
-    (booking) => isActiveStatus(booking.status),
+  const activeCount = bookings.filter((booking) =>
+    isActiveStatus(booking.status),
   ).length;
 
   const historyCount = bookings.length - activeCount;
@@ -222,23 +204,16 @@ export default function MyBookingsPage() {
           badge:
             "bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-600/20",
           accent: "border-l-emerald-600",
-          icon: (
-            <CheckCircle2 className="size-3.5 text-emerald-600" />
-          ),
-          note:
-            "Confirmed · Check-in from 12:00 pm at Station Road reception.",
+          icon: <CheckCircle2 className="size-3.5 text-emerald-600" />,
+          note: "Confirmed · Check-in from 12:00 pm at Station Road reception.",
         };
 
       case "Checked-in":
         return {
-          badge:
-            "bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-600/20",
+          badge: "bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-600/20",
           accent: "border-l-teal-600",
-          icon: (
-            <UserCheck className="size-3.5 text-teal-600" />
-          ),
-          note:
-            "Currently checked in · Enjoy your riverside stay!",
+          icon: <UserCheck className="size-3.5 text-teal-600" />,
+          note: "Currently checked in · Enjoy your riverside stay!",
         };
 
       case "Pending":
@@ -246,11 +221,8 @@ export default function MyBookingsPage() {
           badge:
             "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/25",
           accent: "border-l-amber-500",
-          icon: (
-            <Clock className="size-3.5 text-amber-600" />
-          ),
-          note:
-            "Awaiting confirmation · Front desk will call shortly.",
+          icon: <Clock className="size-3.5 text-amber-600" />,
+          note: "Awaiting confirmation · Front desk will call shortly.",
         };
 
       case "Checked-out":
@@ -258,21 +230,15 @@ export default function MyBookingsPage() {
           badge:
             "bg-stone-100 text-stone-700 ring-1 ring-inset ring-stone-500/20",
           accent: "border-l-stone-400",
-          icon: (
-            <LogOut className="size-3.5 text-stone-500" />
-          ),
-          note:
-            "Completed stay · Thank you for visiting Padma Riverside Hotel.",
+          icon: <LogOut className="size-3.5 text-stone-500" />,
+          note: "Completed stay · Thank you for visiting Padma Riverside Hotel.",
         };
 
       case "Cancelled":
         return {
-          badge:
-            "bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20",
+          badge: "bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20",
           accent: "border-l-red-500",
-          icon: (
-            <XCircle className="size-3.5 text-red-600" />
-          ),
+          icon: <XCircle className="size-3.5 text-red-600" />,
           note: "This reservation has been cancelled.",
         };
 
@@ -281,11 +247,8 @@ export default function MyBookingsPage() {
           badge:
             "bg-stone-100 text-stone-700 ring-1 ring-inset ring-stone-500/20",
           accent: "border-l-stone-300",
-          icon: (
-            <Clock className="size-3.5 text-stone-500" />
-          ),
-          note:
-            "Check-in from 12:00 pm at Station Road reception.",
+          icon: <Clock className="size-3.5 text-stone-500" />,
+          note: "Check-in from 12:00 pm at Station Road reception.",
         };
     }
   };
@@ -306,13 +269,12 @@ export default function MyBookingsPage() {
     setTab("all");
     setVoucher(null);
   }
+console.log(guestLookup.data);
 
   return (
     <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
-
       {/* Hero Banner */}
-      <section className="relative overflow-hidden border-b border-emerald-950/30 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 px-4 py-10 text-white md:px-10 md:py-14">
-
+      <section className="relative overflow-hidden border-b border-emerald-950/30 bg-linear-to-br from-emerald-950 via-emerald-900 to-teal-950 px-4 py-10 text-white md:px-10 md:py-14">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-amber-300/15 blur-3xl"
@@ -338,7 +300,6 @@ export default function MyBookingsPage() {
         </svg>
 
         <div className="relative mx-auto flex max-w-4xl flex-col justify-between gap-6 sm:flex-row sm:items-end">
-
           <div className="space-y-2.5">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/25 bg-emerald-950/70 px-3.5 py-1 text-xs font-medium text-amber-300 backdrop-blur-xs">
               <Sparkles className="size-3.5" />
@@ -398,17 +359,14 @@ export default function MyBookingsPage() {
 
       {/* Main Content */}
       <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 px-4 py-8 md:px-10 md:py-10">
-
         {userQuery.isLoading ? (
           <div className="py-16 text-center text-sm text-stone-500">
-            Checking your session...
+            check_ing your session...
           </div>
         ) : !user && !guestLookup.data ? (
-
           /* Guest Booking Lookup Form */
           <Card className="mx-auto w-full max-w-lg border-stone-200/90 bg-white shadow-sm">
             <CardContent className="space-y-5 p-6 sm:p-8">
-
               <div className="space-y-2 text-center">
                 <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-900">
                   <CalendarCheck2 className="size-7" />
@@ -435,11 +393,8 @@ export default function MyBookingsPage() {
               )}
 
               <form onSubmit={handleGuestLookup} className="space-y-4">
-
                 <div className="space-y-1.5">
-                  <Label htmlFor="lookup-phone">
-                    Phone number
-                  </Label>
+                  <Label htmlFor="lookup-phone">Phone number</Label>
 
                   <div className="relative">
                     <Phone className="absolute left-3 top-3 size-4 text-stone-400" />
@@ -458,9 +413,7 @@ export default function MyBookingsPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="lookup-reference">
-                    Booking reference
-                  </Label>
+                  <Label htmlFor="lookup-reference">Booking reference</Label>
 
                   <div className="relative">
                     <Search className="absolute left-3 top-3 size-4 text-stone-400" />
@@ -524,15 +477,11 @@ export default function MyBookingsPage() {
               </div>
             </CardContent>
           </Card>
-
         ) : (
-
           /* Booking List */
           <>
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-
               <div className="inline-flex w-fit rounded-xl border border-stone-200 bg-white p-1 shadow-2xs">
-
                 <button
                   type="button"
                   onClick={() => setTab("all")}
@@ -571,7 +520,6 @@ export default function MyBookingsPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-
                 {!user && guestLookup.data && (
                   <button
                     type="button"
@@ -594,17 +542,12 @@ export default function MyBookingsPage() {
             </div>
 
             <PageState
-              loading={
-                !!user &&
-                bookingsQuery.isLoading &&
-                !bookingsQuery.data
-              }
+              loading={!!user && bookingsQuery.isLoading && !bookingsQuery.data}
               error={user ? bookingsQuery.error : null}
             >
               {filteredBookings.length === 0 ? (
                 <Card className="border-stone-200/90 bg-white shadow-2xs">
                   <CardContent className="space-y-4 py-14 text-center">
-
                     <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-stone-100 text-stone-500">
                       <Calendar className="size-7" />
                     </div>
@@ -632,12 +575,9 @@ export default function MyBookingsPage() {
                     </div>
                   </CardContent>
                 </Card>
-
               ) : (
-
                 <div className="space-y-4">
                   {filteredBookings.map((b) => {
-
                     const room = getRoomDetails(b.room_id);
 
                     const stayNights = Math.max(
@@ -656,8 +596,7 @@ export default function MyBookingsPage() {
                     // Current backend permits status updates only for staff/admin.
                     const canCancel =
                       isStaff &&
-                      (b.status === "Confirmed" ||
-                        b.status === "Pending");
+                      (b.status === "Confirmed" || b.status === "Pending");
 
                     const meta = statusMeta(b.status);
 
@@ -668,7 +607,6 @@ export default function MyBookingsPage() {
                       >
                         <CardContent className="p-0">
                           <div className="flex flex-col md:flex-row">
-
                             {/* Room Image */}
                             <div className="relative h-40 w-full shrink-0 bg-stone-100 md:h-auto md:w-48">
                               {room?.image ? (
@@ -696,10 +634,8 @@ export default function MyBookingsPage() {
 
                             {/* Booking Details */}
                             <div className="flex flex-1 flex-col justify-between space-y-4 p-5 sm:p-6">
-
                               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                                 <div className="space-y-1.5">
-
                                   <div className="flex flex-wrap items-center gap-2">
                                     <span
                                       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${meta.badge}`}
@@ -749,7 +685,6 @@ export default function MyBookingsPage() {
 
                               {/* Stay Timeline */}
                               <div className="grid grid-cols-1 items-center gap-3 rounded-xl border border-stone-200/80 bg-stone-50/80 p-3.5 sm:grid-cols-[1fr_auto_1fr]">
-
                                 <div>
                                   <p className="text-[11px] font-medium uppercase tracking-wider text-stone-400">
                                     Check-in
@@ -789,7 +724,6 @@ export default function MyBookingsPage() {
 
                               {/* Payment Plan & Actions */}
                               <div className="flex flex-col justify-between gap-3 border-t border-stone-100 pt-3.5 sm:flex-row sm:items-center">
-
                                 <div className="space-y-1">
                                   <div className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-700">
                                     {b.payment_plan === "Advance deposit" ? (
@@ -871,153 +805,136 @@ export default function MyBookingsPage() {
         onOpenChange={(open) => !open && setVoucher(null)}
       >
         <DialogContent className="sm:max-w-md">
-          {voucher && (() => {
-            const room = getRoomDetails(voucher.room_id);
+          {voucher &&
+            (() => {
+              const room = getRoomDetails(voucher.room_id);
 
-            const stayNights = Math.max(
-              1,
-              nights(voucher.check_in, voucher.check_out),
-            );
+              const stayNights = Math.max(
+                1,
+                nights(voucher.check_in, voucher.check_out),
+              );
 
-            const total =
-              voucher.total > 0
-                ? voucher.total + (voucher.extra ?? 0)
-                : room
-                  ? room.price * stayNights
-                  : 0;
+              const total =
+                voucher.total > 0
+                  ? voucher.total + (voucher.extra ?? 0)
+                  : room
+                    ? room.price * stayNights
+                    : 0;
 
-            return (
-              <div className="space-y-4">
+              return (
+                <div className="space-y-4">
+                  <DialogHeader>
+                    <DialogTitle>Reservation Voucher</DialogTitle>
+                  </DialogHeader>
 
-                <DialogHeader>
-                  <DialogTitle>
-                    Reservation Voucher
-                  </DialogTitle>
-                </DialogHeader>
+                  <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-xs">
+                    <div className="bg-emerald-900 px-5 py-4 text-white">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="text-base font-semibold">
+                            Padma Riverside Hotel
+                          </p>
 
-                <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-xs">
-
-                  <div className="bg-emerald-900 px-5 py-4 text-white">
-                    <div className="flex items-start justify-between gap-2">
-
-                      <div>
-                        <p className="text-base font-semibold">
-                          Padma Riverside Hotel
-                        </p>
-
-                        <p className="mt-0.5 flex items-center gap-1 text-xs text-emerald-200">
-                          <MapPin className="size-3" />
-                          Station Road, Brahmanbaria · 01711-000111
-                        </p>
-                      </div>
-
-                      <span className="rounded bg-amber-400 px-2 py-0.5 text-[11px] font-semibold text-emerald-950">
-                        {voucher.status}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4 p-5 text-sm">
-                    <div className="grid grid-cols-2 gap-y-2.5 text-xs">
-
-                      <span className="text-stone-500">
-                        Booking Reference
-                      </span>
-
-                      <b className="text-right font-mono text-stone-900">
-                        {bookingReference(voucher)}
-                      </b>
-
-                      <span className="text-stone-500">
-                        Guest Name
-                      </span>
-
-                      <b className="text-right text-stone-900">
-                        {voucher.guest}
-                      </b>
-
-                      <span className="text-stone-500">
-                        Phone
-                      </span>
-
-                      <b className="text-right text-stone-900">
-                        {voucher.phone}
-                      </b>
-
-                      <span className="text-stone-500">
-                        Room
-                      </span>
-
-                      <b className="text-right text-stone-900">
-                        {room
-                          ? `Room ${room.number} (${room.type})`
-                          : voucher.room_id}
-                      </b>
-
-                      <span className="text-stone-500">
-                        Check-in
-                      </span>
-
-                      <b className="text-right text-stone-900">
-                        {formatDateLabel(voucher.check_in)} · 12:00 PM
-                      </b>
-
-                      <span className="text-stone-500">
-                        Check-out
-                      </span>
-
-                      <b className="text-right text-stone-900">
-                        {formatDateLabel(voucher.check_out)} · 11:00 AM
-                      </b>
-
-                      <span className="text-stone-500">
-                        Payment Plan
-                      </span>
-
-                      <b className="text-right text-stone-900">
-                        {voucher.payment_plan}
-                        {voucher.deposit_method
-                          ? ` (${voucher.deposit_method})`
-                          : ""}
-                      </b>
-                    </div>
-
-                    {total > 0 && (
-                      <div className="border-t border-dashed border-stone-300 pt-3">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-medium text-stone-600">
-                            Total Stay ({nightsText(stayNights)})
-                          </span>
-
-                          <span className="text-lg font-bold text-emerald-950">
-                            {bdt(total)}
-                          </span>
+                          <p className="mt-0.5 flex items-center gap-1 text-xs text-emerald-200">
+                            <MapPin className="size-3" />
+                            Station Road, Brahmanbaria · 01711-000111
+                          </p>
                         </div>
+
+                        <span className="rounded bg-amber-400 px-2 py-0.5 text-[11px] font-semibold text-emerald-950">
+                          {voucher.status}
+                        </span>
                       </div>
-                    )}
+                    </div>
+
+                    <div className="space-y-4 p-5 text-sm">
+                      <div className="grid grid-cols-2 gap-y-2.5 text-xs">
+                        <span className="text-stone-500">
+                          Booking Reference
+                        </span>
+
+                        <b className="text-right font-mono text-stone-900">
+                          {bookingReference(voucher)}
+                        </b>
+
+                        <span className="text-stone-500">Guest Name</span>
+
+                        <b className="text-right text-stone-900">
+                          {voucher.guest}
+                        </b>
+
+                        <span className="text-stone-500">Phone</span>
+
+                        <b className="text-right text-stone-900">
+                          {voucher.phone}
+                        </b>
+
+                        <span className="text-stone-500">Room</span>
+
+                        <b className="text-right text-stone-900">
+                          {room
+                            ? `Room ${room.number} (${room.type})`
+                            : voucher.room_id}
+                        </b>
+
+                        <span className="text-stone-500">Check-in</span>
+
+                        <b className="text-right text-stone-900">
+                          {formatDateLabel(voucher.check_in)} · 12:00 PM
+                        </b>
+
+                        <span className="text-stone-500">Check-out</span>
+
+                        <b className="text-right text-stone-900">
+                          {formatDateLabel(voucher.check_out)} · 11:00 AM
+                        </b>
+
+                        <span className="text-stone-500">Payment Plan</span>
+
+                        <b className="text-right text-stone-900">
+                          {voucher.payment_plan}
+                          {voucher.deposit_method
+                            ? ` (${voucher.deposit_method})`
+                            : ""}
+                        </b>
+                      </div>
+
+                      {total > 0 && (
+                        <div className="border-t border-dashed border-stone-300 pt-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-medium text-stone-600">
+                              Total Stay ({nightsText(stayNights)})
+                            </span>
+
+                            <span className="text-lg font-bold text-emerald-950">
+                              {bdt(total)}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => window.print()}
+                      className="gap-1.5"
+                    >
+                      <Printer className="size-4" />
+                      Print Voucher
+                    </Button>
+
+                    <Button
+                      className="bg-emerald-900 hover:bg-emerald-800"
+                      onClick={() => setVoucher(null)}
+                    >
+                      Close
+                    </Button>
                   </div>
                 </div>
-
-                <div className="flex justify-end gap-2">
-                  <Button
-                    variant="outline"
-                    onClick={() => window.print()}
-                    className="gap-1.5"
-                  >
-                    <Printer className="size-4" />
-                    Print Voucher
-                  </Button>
-
-                  <Button
-                    className="bg-emerald-900 hover:bg-emerald-800"
-                    onClick={() => setVoucher(null)}
-                  >
-                    Close
-                  </Button>
-                </div>
-              </div>
-            );
-          })()}
+              );
+            })()}
         </DialogContent>
       </Dialog>
     </div>

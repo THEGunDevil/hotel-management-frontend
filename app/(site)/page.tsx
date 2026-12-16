@@ -34,8 +34,8 @@ import {
 export default function Home() {
   const qc = useQueryClient();
   const [chosen, setChosen] = useState({
-    checkIn: "",
-    checkOut: "",
+    check_in: "",
+    check_out: "",
     guests: 1,
   });
   const [typeFilter, setTypeFilter] = useState<string>("All");
@@ -48,19 +48,19 @@ export default function Home() {
   );
 
   const s = {
-    checkIn: mounted ? chosen.checkIn || today() : "",
-    checkOut: mounted ? chosen.checkOut || tomorrow() : "",
+    check_in: mounted ? chosen.check_in || today() : "",
+    check_out: mounted ? chosen.check_out || tomorrow() : "",
     guests: chosen.guests,
   };
 
-  const valid = Boolean(s.checkIn && s.checkOut && s.checkOut > s.checkIn);
+  const valid = Boolean(s.check_in && s.check_out && s.check_out > s.check_in);
 
   const rooms = useQuery({
-    queryKey: ["available-rooms", s.checkIn, s.checkOut, s.guests],
+    queryKey: ["available-rooms", s.check_in, s.check_out, s.guests],
     queryFn: () =>
       getAvailableRooms({
-        checkIn: s.checkIn,
-        checkOut: s.checkOut,
+        check_in: s.check_in,
+        check_out: s.check_out,
         guests: s.guests,
       }),
     enabled: valid,
@@ -76,11 +76,12 @@ export default function Home() {
       ? freeRooms
       : freeRooms.filter((r) => r.type === typeFilter);
 
-  const stayNights = valid ? nights(s.checkIn, s.checkOut) : 1;
+  const stayNights = valid ? nights(s.check_in, s.check_out) : 1;
+
   return (
     <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
       {/* Hero & Live Availability Search */}
-      <section className="relative overflow-hidden border-b border-emerald-950/30 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 px-4 py-12 text-white md:px-10 md:py-16">
+      <section className="relative overflow-hidden border-b border-emerald-950/30 bg-linear-to-br from-emerald-950 via-emerald-900 to-teal-950 px-4 py-12 text-white md:px-10 md:py-16">
         <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-amber-400/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-28 left-12 size-80 rounded-full bg-emerald-300/10 blur-3xl" />
 
@@ -109,15 +110,15 @@ export default function Home() {
                     <Calendar className="size-3.5 text-emerald-800" />
                     Check-in
                   </span>
-                  <span className="text-xs">
-                    MM-DD-YYYY
-                  </span>
+                  <span className="text-xs">MM-DD-YYYY</span>
                 </Label>
                 <Input
                   type="date"
                   min={mounted ? today() : undefined}
-                  value={s.checkIn}
-                  onChange={(e) => setChosen({ ...s, checkIn: e.target.value })}
+                  value={s.check_in}
+                  onChange={(e) =>
+                    setChosen({ ...s, check_in: e.target.value })
+                  }
                   className="h-11 rounded-xl border-stone-300 bg-stone-50/80 font-medium shadow-2xs transition-colors focus-visible:border-emerald-800 focus-visible:bg-white focus-visible:ring-emerald-800"
                 />
               </div>
@@ -128,16 +129,14 @@ export default function Home() {
                     <Calendar className="size-3.5 text-emerald-800" />
                     Check-out
                   </span>
-                  <span className="text-xs">
-                    MM-DD-YYYY
-                  </span>
+                  <span className="text-xs">MM-DD-YYYY</span>
                 </Label>
                 <Input
                   type="date"
-                  min={s.checkIn || undefined}
-                  value={s.checkOut}
+                  min={s.check_in || undefined}
+                  value={s.check_out}
                   onChange={(e) =>
-                    setChosen({ ...s, checkOut: e.target.value })
+                    setChosen({ ...s, check_out: e.target.value })
                   }
                   className="h-11 rounded-xl border-stone-300 bg-stone-50/80 font-medium shadow-2xs transition-colors focus-visible:border-emerald-800 focus-visible:bg-white focus-visible:ring-emerald-800"
                 />
@@ -165,7 +164,7 @@ export default function Home() {
 
               <div className="flex items-end lg:pl-4">
                 <a href="#rooms" className="w-full lg:w-auto">
-                  <Button className="h-11 w-full whitespace-nowrap rounded-xl bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 px-6 font-semibold text-white shadow-md transition-all hover:from-emerald-900 hover:to-teal-800 hover:shadow-lg">
+                  <Button className="h-11 w-full whitespace-nowrap rounded-xl bg-linear-to-r from-emerald-950 via-emerald-900 to-teal-900 px-6 font-semibold text-white shadow-md transition-all hover:from-emerald-900 hover:to-teal-800 hover:shadow-lg">
                     See{" "}
                     {valid && !rooms.isLoading
                       ? `${freeRooms.length} available`
@@ -203,7 +202,7 @@ export default function Home() {
           <div>
             <h2 className="text-2xl font-semibold">
               {valid
-                ? `Rooms free from ${s.checkIn} to ${s.checkOut}`
+                ? `Rooms free from ${s.check_in} to ${s.check_out}`
                 : "Available Rooms"}
             </h2>
             {valid && (
@@ -391,8 +390,8 @@ export default function Home() {
       {pick && (
         <ReserveDialog
           room={pick}
-          checkIn={s.checkIn}
-          checkOut={s.checkOut}
+          check_in={s.check_in}
+          check_out={s.check_out}
           onClose={() => {
             setPick(null);
             qc.invalidateQueries({ queryKey: ["available-rooms"] });

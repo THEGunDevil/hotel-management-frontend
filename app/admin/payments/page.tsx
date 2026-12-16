@@ -23,10 +23,12 @@ export default function Payments() {
   const roomNo = (id: string) => rooms.data?.find((r) => r.id === id)?.number ?? "?";
   const guestOf = (id: string) => bookings.data?.find((b) => b.id === id)?.guest ?? "Unknown";
   const rows = (bookings.data ?? []).filter((b) => b.status !== "Cancelled").map((b) => {
-    const due = dueOf(b), paid = pays.filter((p) => p.bookingId === b.id).reduce((s, p) => s + p.amount, 0);
+    const due = dueOf(b), paid = pays.filter((p) => p.booking_id === b.id).reduce((s, p) => s + p.amount, 0);
     return { b, due, paid, balance: due - paid, status: payStatus(due, paid) };
   });
-
+  const depositPaidFor = (bookingId: string) =>
+    (payments.data ?? []).filter((p) => p.booking_id === bookingId && p.kind === "Deposit")
+      .reduce((sum, p) => sum + p.amount, 0);
   return (
     <div className="space-y-8">
       <h1 className="text-2xl font-semibold">Payments</h1>
@@ -37,10 +39,10 @@ export default function Payments() {
             <TableHeader><TableRow><TableHead>Guest</TableHead><TableHead>Room</TableHead><TableHead>Plan</TableHead><TableHead>Total</TableHead><TableHead>Paid</TableHead><TableHead>Balance</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
             <TableBody>{rows.map(({ b, due, paid, balance, status }) => (
               <TableRow key={b.id}>
-                <TableCell><b>{b.guest}</b></TableCell><TableCell>{roomNo(b.roomId)}</TableCell>
+                <TableCell><b>{b.guest}</b></TableCell><TableCell>{roomNo(b.room_id)}</TableCell>
                 <TableCell>
-                  <div>{b.paymentPlan}</div>
-                  {b.paymentPlan === "Advance deposit" && <div className="text-xs text-stone-500">{bdt(b.deposit ?? 0)} deposit</div>}
+                  <div>{b.payment_plan}</div>
+                  {b.payment_plan === "Advance deposit" && <div className="text-xs text-stone-500">{bdt(depositPaidFor(b.id) ?? 0)} deposit</div>}
                 </TableCell>
                 <TableCell>{bdt(due)}</TableCell><TableCell>{bdt(paid)}</TableCell><TableCell>{bdt(balance)}</TableCell>
                 <TableCell><Badge className={tone[status]}>{status}</Badge></TableCell>
@@ -57,7 +59,7 @@ export default function Payments() {
             <div className="overflow-x-auto rounded-md border bg-white"><Table>
               <TableHeader><TableRow><TableHead>Date</TableHead><TableHead>Guest</TableHead><TableHead>Type</TableHead><TableHead>Method</TableHead><TableHead className="text-right">Amount</TableHead></TableRow></TableHeader>
               <TableBody>{pays.map((p) => (
-                <TableRow key={p.id}><TableCell>{p.date}</TableCell><TableCell>{guestOf(p.bookingId)}</TableCell><TableCell>{p.kind}</TableCell><TableCell>{p.method}</TableCell><TableCell className="text-right">{bdt(p.amount)}</TableCell></TableRow>
+                <TableRow key={p.id}><TableCell>{p.date}</TableCell><TableCell>{guestOf(p.booking_id)}</TableCell><TableCell>{p.kind}</TableCell><TableCell>{p.method}</TableCell><TableCell className="text-right">{bdt(p.amount)}</TableCell></TableRow>
               ))}</TableBody></Table></div>)}
         </section>
       </PageState>

@@ -29,8 +29,8 @@ type Stay = {
   id: string;
   guest: string;
   room: string;
-  checkIn: string; // YYYY-MM-DD
-  checkOut: string; // YYYY-MM-DD
+  check_in: string; // YYYY-MM-DD
+  check_out: string; // YYYY-MM-DD
   status: string; // confirmed | pending | checked_in | checked_out | cancelled
   due: number; // amount still unpaid
 };
@@ -59,14 +59,13 @@ function toStay(raw: unknown): Stay {
       first(r, ["room_number", "room_no"]) ??
         first(room, ["number", "room_number", "name"]),
     ),
-    checkIn: text(first(r, ["check_in", "check_in_date", "checkIn"])).slice(
+    check_in: text(first(r, ["check_in", "check_in_date", "check_in"])).slice(
       0,
       10,
     ),
-    checkOut: text(first(r, ["check_out", "check_out_date", "checkOut"])).slice(
-      0,
-      10,
-    ),
+    check_out: text(
+      first(r, ["check_out", "check_out_date", "check_out"]),
+    ).slice(0, 10),
     status: text(r.status).toLowerCase().replace(/[\s-]/g, "_"),
     due: Math.max(0, total - paid),
   };
@@ -189,10 +188,10 @@ export default function Dashboard() {
     const roomList = (rooms.data as unknown[]) ?? [];
 
     const arrivals = stays.filter(
-      (s) => s.checkIn === today && ARRIVING.includes(s.status),
+      (s) => s.check_in === today && ARRIVING.includes(s.status),
     );
     const departures = stays.filter(
-      (s) => s.checkOut === today && s.status === "checked_in",
+      (s) => s.check_out === today && s.status === "checked_in",
     );
     const inHouse = stays.filter((s) => s.status === "checked_in");
     const owing = stays
@@ -266,7 +265,7 @@ export default function Dashboard() {
       >
         {/* Occupancy is the headline; the rest are supporting counts. */}
         <div className="grid gap-4 lg:grid-cols-3">
-          <Card className="rounded-2xl border-emerald-950/30 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 text-white shadow-md lg:col-span-1">
+          <Card className="rounded-2xl border-emerald-950/30 bg-linear-to-br from-emerald-950 via-emerald-900 to-teal-950 text-white shadow-md lg:col-span-1">
             <CardContent className="space-y-4 p-6">
               <p className="flex items-center gap-2 text-sm text-emerald-100/85">
                 <BedDouble className="size-4 text-amber-300" />
