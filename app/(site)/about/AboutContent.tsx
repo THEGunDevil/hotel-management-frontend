@@ -17,7 +17,9 @@ import {
 } from "lucide-react";
 import { PublicPageHero } from "@/components/PublicPageHero";
 import { useSiteSettings } from "@/lib/queries";
-import { formatTime12, telHref } from "@/lib/siteSettings";
+import { DEFAULT_SITE_SETTINGS, formatTime12, telHref } from "@/lib/siteSettings";
+import type { PublicSettings } from "@/lib/api";
+import { useSyncExternalStore } from "react";
 
 const STORY_IMAGE =
   "https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1400&q=80";
@@ -42,8 +44,20 @@ const VALUES = [
   },
 ];
 
-export function AboutContent() {
-  const site = useSiteSettings();
+export function AboutContent({
+  initialSettings,
+}: {
+  initialSettings?: PublicSettings;
+}) {
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const fetched = useSiteSettings();
+  const site = mounted
+    ? fetched
+    : (initialSettings ?? DEFAULT_SITE_SETTINGS);
   const faqs = [
     {
       q: "What are the check-in and check-out times?",

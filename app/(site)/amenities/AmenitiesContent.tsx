@@ -17,7 +17,9 @@ import {
 } from "lucide-react";
 import { PublicPageHero } from "@/components/PublicPageHero";
 import { useSiteSettings } from "@/lib/queries";
-import { formatTime12 } from "@/lib/siteSettings";
+import { DEFAULT_SITE_SETTINGS, formatTime12 } from "@/lib/siteSettings";
+import type { PublicSettings } from "@/lib/api";
+import { useSyncExternalStore } from "react";
 
 const AMENITIES = [
   {
@@ -85,8 +87,20 @@ const ATTRACTIONS = [
   },
 ];
 
-export function AmenitiesContent() {
-  const site = useSiteSettings();
+export function AmenitiesContent({
+  initialSettings,
+}: {
+  initialSettings?: PublicSettings;
+}) {
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const fetched = useSiteSettings();
+  const site = mounted
+    ? fetched
+    : (initialSettings ?? DEFAULT_SITE_SETTINGS);
 
   return (
     <div className="flex min-h-screen flex-col bg-cream-50 text-forest-950">

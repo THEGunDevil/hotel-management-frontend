@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { CalendarDays, CreditCard, UserRound } from "lucide-react";
+import { CalendarDays, CreditCard, UserRound, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -100,7 +101,10 @@ export function BookingDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent
+        showCloseButton={false}
+        className="sm:max-w-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         <DialogHeader>
           <DialogTitle>New booking</DialogTitle>
           <p className="text-sm text-ink-500">
@@ -348,7 +352,7 @@ export function BookingDialog({ onClose }: { onClose: () => void }) {
           </p>
         )}
 
-        <DialogFooter>
+        <DialogFooter className="sticky -bottom-5 z-10 -mt-5 bg-sand-50">
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
@@ -359,6 +363,18 @@ export function BookingDialog({ onClose }: { onClose: () => void }) {
             {create.isPending ? "Saving…" : "Create booking"}
           </Button>
         </DialogFooter>
+        <DialogClose
+          render={
+            <Button
+              variant="ghost"
+              className="fixed top-3 right-3 z-20"
+              size="icon-sm"
+            />
+          }
+        >
+          <XIcon />
+          <span className="sr-only">Close</span>
+        </DialogClose>
       </DialogContent>
     </Dialog>
   );

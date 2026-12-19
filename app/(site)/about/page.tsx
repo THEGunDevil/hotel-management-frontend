@@ -10,6 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function AboutPage() {
-  return <AboutContent />;
+export default async function AboutPage() {
+  const site = await getServerSiteSettings();
+  return <AboutContent initialSettings={site} />;
 }

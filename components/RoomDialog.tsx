@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Loader2, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -159,7 +160,10 @@ export function RoomDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && !uploading && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent
+        showCloseButton={false}
+        className="max-h-[92vh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:max-w-xl"
+      >
         <DialogHeader>
           <DialogTitle>
             {room ? `Edit room ${room.number}` : "Add room"}
@@ -271,7 +275,7 @@ export function RoomDialog({
           </p>
         )}
 
-        <DialogFooter>
+        <DialogFooter className="sticky -bottom-5 z-10 -mt-5 bg-sand-50">
           <Button variant="outline" onClick={onClose} disabled={uploading}>
             Cancel
           </Button>
@@ -288,6 +292,18 @@ export function RoomDialog({
             )}
           </Button>
         </DialogFooter>
+        <DialogClose
+          render={
+            <Button
+              variant="ghost"
+              className="fixed top-3 right-3 z-20"
+              size="icon-sm"
+            />
+          }
+        >
+          <XIcon />
+          <span className="sr-only">Close</span>
+        </DialogClose>
       </DialogContent>
     </Dialog>
   );

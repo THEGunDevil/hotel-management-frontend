@@ -10,6 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function AmenitiesPage() {
-  return <AmenitiesContent />;
+export default async function AmenitiesPage() {
+  const site = await getServerSiteSettings();
+  return <AmenitiesContent initialSettings={site} />;
 }

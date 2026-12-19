@@ -13,10 +13,12 @@ import {
   Phone,
   ShieldCheck,
   User,
+  XIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -212,7 +214,10 @@ export function ReserveDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent
+        showCloseButton={false}
+        className="sm:max-w-xl scrollbar-none [&::-webkit-scrollbar]:hidden"
+      >
         {receipt ? (
           <div className="space-y-5 py-2 text-center">
             <span className="mx-auto grid size-16 place-items-center rounded-full bg-forest-50 text-forest-700">
@@ -474,7 +479,7 @@ export function ReserveDialog({
               room you agree to our house rules and check-in times.
             </p>
 
-            <DialogFooter>
+            <DialogFooter className="sticky -bottom-5 z-10 -mt-5 bg-sand-50">
               <Button variant="outline" className="h-10" onClick={onClose}>
                 Cancel
               </Button>
@@ -488,6 +493,18 @@ export function ReserveDialog({
             </DialogFooter>
           </>
         )}
+        <DialogClose
+          render={
+            <Button
+              variant="ghost"
+              className="fixed top-3 right-3 z-20"
+              size="icon-sm"
+            />
+          }
+        >
+          <XIcon />
+          <span className="sr-only">Close</span>
+        </DialogClose>
       </DialogContent>
     </Dialog>
   );

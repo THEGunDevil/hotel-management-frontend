@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { CalendarPlus, Loader2 } from "lucide-react";
+import { CalendarPlus, Loader2, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -109,7 +110,10 @@ export function NewBookingDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent
+        showCloseButton={false}
+        className="max-h-[92vh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:max-w-2xl"
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <CalendarPlus className="size-5" />
@@ -322,7 +326,7 @@ export function NewBookingDialog({
           )}
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="sticky -bottom-5 z-10 -mt-5 bg-sand-50">
           <Button variant="outline" onClick={onClose} disabled={create.isPending}>
             Cancel
           </Button>
@@ -335,6 +339,18 @@ export function NewBookingDialog({
                 : "Create booking"}
           </Button>
         </DialogFooter>
+        <DialogClose
+          render={
+            <Button
+              variant="ghost"
+              className="fixed top-3 right-3 z-20"
+              size="icon-sm"
+            />
+          }
+        >
+          <XIcon />
+          <span className="sr-only">Close</span>
+        </DialogClose>
       </DialogContent>
     </Dialog>
   );
