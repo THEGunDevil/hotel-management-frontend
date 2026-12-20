@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { ImageIcon, Loader2, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,18 +29,13 @@ export function ImageUpload({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [localError, setLocalError] = useState<string | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
 
+  const preview = useMemo(() => (newFile ? URL.createObjectURL(newFile) : null), [newFile]);
   useEffect(() => {
-    if (!newFile) {
-      setPreview(null);
-      return;
-    }
-    const url = URL.createObjectURL(newFile);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [newFile]);
+    if (!preview) return;
+    return () => URL.revokeObjectURL(preview);
+  }, [preview]);
 
   const accept = (file: File | undefined) => {
     if (!file) return;

@@ -31,7 +31,7 @@ import {
 import { Button } from "@/components/ui/button";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { fetchCurrentUser, logoutRequest } from "@/lib/authApi";
-import { getBookings } from "@/lib/api";
+import { getBookings, today } from "@/lib/api";
 import { isAdmin } from "@/lib/permissions";
 import { useGlobalSearch, useSiteSettings } from "@/lib/queries";
 
@@ -136,6 +136,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
     () => (bookings.data ?? []).filter((b) => b.status === "Pending").length,
     [bookings.data],
   );
+  const overdueCount = useMemo(
+    () =>
+      (bookings.data ?? []).filter(
+        (b) => b.status === "Checked-in" && b.check_out < today(),
+      ).length,
+    [bookings.data],
+  );
 
   const groups = visibleNav(admin);
   const allItems = groups.flatMap((g) => g.items);
@@ -151,7 +158,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     },
   });
 
-  useEffect(() => setOpen(false), [path]);
+  useEffect(() => setOpen(false), [path]); // eslint-disable-line react-hooks/set-state-in-effect
 
   useEffect(() => {
     if (!open) return;
@@ -288,10 +295,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
                       }`}
                     />
                     {label}
-                    {badgeFor({ href, label, icon: Icon, ...rest }) ??
+                    {href === "/admin/check-in-out" && overdueCount > 0 ? (
+                      <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 py-0.5 text-[0.65rem] font-bold text-white">
+                        {overdueCount}
+                      </span>
+                    ) : (
+                      badgeFor({ href, label, icon: Icon, ...rest }) ??
                       (active && (
                         <ChevronRight className="ml-auto size-3.5 text-gold-400/70" />
-                      ))}
+                      ))
+                    )}
                   </Link>
                 );
               })}
@@ -431,7 +444,9 @@ function GlobalSearch({
   const data = results.data;
   const hasAny =
     !!data &&
-    (data.bookings.length > 0 || data.users.length > 0 || data.rooms.length > 0);
+    ((data.bookings ?? []).length > 0 ||
+      (data.users ?? []).length > 0 ||
+      (data.rooms ?? []).length > 0);
 
   return (
     <div
@@ -489,12 +504,12 @@ function GlobalSearch({
             </p>
           ) : (
             <div className="space-y-2.5">
-              {data && data.bookings.length > 0 && (
+              {data && (data.bookings ?? []).length > 0 && (
                 <div>
                   <p className="px-2 pb-1 text-[0.6rem] font-bold tracking-wider text-ink-500 uppercase">
                     Bookings
                   </p>
-                  {data.bookings.slice(0, 5).map((b) => (
+                  {(data.bookings ?? []).slice(0, 5).map((b) => (
                     <Link
                       key={b.id}
                       href="/admin/bookings"
@@ -520,12 +535,12 @@ function GlobalSearch({
                   ))}
                 </div>
               )}
-              {admin && data && data.users.length > 0 && (
+              {admin && data && (data.users ?? []).length > 0 && (
                 <div>
                   <p className="px-2 pb-1 text-[0.6rem] font-bold tracking-wider text-ink-500 uppercase">
                     Users
                   </p>
-                  {data.users.slice(0, 5).map((u) => (
+                  {(data.users ?? []).slice(0, 5).map((u) => (
                     <Link
                       key={u.id}
                       href="/admin/users"
@@ -550,12 +565,12 @@ function GlobalSearch({
                   ))}
                 </div>
               )}
-              {data && data.rooms.length > 0 && (
+              {data && (data.rooms ?? []).length > 0 && (
                 <div>
                   <p className="px-2 pb-1 text-[0.6rem] font-bold tracking-wider text-ink-500 uppercase">
                     Rooms
                   </p>
-                  {data.rooms.slice(0, 5).map((r) => (
+                  {(data.rooms ?? []).slice(0, 5).map((r) => (
                     <Link
                       key={r.id}
                       href="/admin/rooms"

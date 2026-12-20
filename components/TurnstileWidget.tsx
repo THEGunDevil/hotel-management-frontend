@@ -29,7 +29,9 @@ export function TurnstileWidget({
   const ref = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
   const tokenCb = useRef(onToken);
-  tokenCb.current = onToken;
+  useEffect(() => {
+    tokenCb.current = onToken;
+  }, [onToken]);
 
   useEffect(() => {
     if (!SITE_KEY || !ref.current) return;

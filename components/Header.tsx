@@ -38,7 +38,7 @@ function Header() {
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  useEffect(() => setMenuOpen(false), [pathname]);
+  useEffect(() => setMenuOpen(false), [pathname]); // eslint-disable-line react-hooks/set-state-in-effect
 
   const { data: user, isLoading: isUserLoading } = useQuery({
     queryKey: ["user"],

@@ -57,6 +57,7 @@ import {
   Booking,
   BookingStatus,
   bdt,
+  calculateDepositAmount,
   depositOf,
   isCountedPayment,
   nights,
@@ -70,6 +71,7 @@ import {
   useConfirmBooking,
   usePayments,
   useRooms,
+  useSettings,
 } from "@/lib/queries";
 
 const statuses: BookingStatus[] = [
@@ -84,6 +86,8 @@ export default function Bookings() {
   const bookings = useBookings();
   const rooms = useRooms();
   const payments = usePayments();
+  const settings = useSettings();
+  const depositPercent = settings.data?.deposit_percent ?? 30;
 
   const confirm = useConfirmBooking();
   const checkIn = useCheckInBooking();
@@ -133,7 +137,13 @@ export default function Bookings() {
     const balance = balanceFor(b);
     if (balance <= 0) return "Paid in full";
     if (b.payment_plan === "Advance deposit") {
-      return `${bdt(depositOf(payments.data ?? [], b.id))} deposit · ${bdt(balance)} balance`;
+      const deposit = depositOf(payments.data ?? [], b.id);
+      const shown =
+        deposit > 0
+          ? deposit
+          : calculateDepositAmount(b.total, depositPercent);
+      const label = deposit > 0 ? "deposit" : "expected deposit";
+      return `${bdt(shown)} ${label} · ${bdt(balance)} balance`;
     }
     return `No deposit · ${bdt(balance)} due at hotel`;
   };

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -68,7 +69,18 @@ export default function Dashboard() {
     activities.refetch();
   }
 
-  const chart = stats?.revenue_chart ?? [];
+  const rawChart = stats?.revenue_chart ?? [];
+  const last7 = today
+    ? Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(`${today}T00:00:00`);
+        d.setDate(d.getDate() - (6 - i));
+        return d.toLocaleDateString("en-CA");
+      })
+    : [];
+  const chart = last7.map((day) => ({
+    day,
+    amount: rawChart.find((c) => c.day === day)?.amount ?? 0,
+  }));
   const maxRevenue = Math.max(1, ...chart.map((c) => c.amount));
 
   return (
@@ -191,7 +203,7 @@ export default function Dashboard() {
             </div>
 
             {/* Secondary stats */}
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {[
                 {
                   label: "Pending requests",
@@ -275,7 +287,7 @@ export default function Dashboard() {
                           <div
                             className="w-full max-w-10 rounded-t-md bg-forest-600/80 transition-[height] duration-500"
                             style={{
-                              height: `${Math.max(2, Math.round((c.amount / maxRevenue) * 100))}%`,
+                              height: `${Math.max(4, Math.round((c.amount / maxRevenue) * 110))}px`,
                             }}
                           />
                           <span className="text-[0.6rem] font-semibold text-ink-500">

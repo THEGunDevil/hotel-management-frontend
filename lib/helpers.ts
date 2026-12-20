@@ -5,5 +5,19 @@ export function formatDateLabel(iso?: string | null) {
   if (!match) return clean || "—";
 
   const [, year, month, day] = match;
-  return `${day}-${month}-${year}`; // DD-MM-YYYY
+  const months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+  return `${Number(day)} ${months[Number(month) - 1]} ${year}`;
 }

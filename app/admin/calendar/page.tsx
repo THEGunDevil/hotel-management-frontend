@@ -1,5 +1,6 @@
 "use client";
 
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
@@ -44,8 +45,8 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default function CalendarPage() {
-  const [start, setStart] = useState("");
   const [today, setToday] = useState("");
+  const [start, setStart] = useState("");
   useEffect(() => {
     const t = iso(new Date());
     setToday(t);

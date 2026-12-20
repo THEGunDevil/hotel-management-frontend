@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Booking, bdt } from "@/lib/api";
+import { Booking, bdt, nights, today } from "@/lib/api";
 import { useCheckOutBooking } from "@/lib/queries";
 
 // Staff can add extra charges (food, laundry, late check-out) before checking out.
@@ -30,7 +30,20 @@ export function CheckoutDialog({
   onDone: (id: string) => void;
 }) {
   const checkout = useCheckOutBooking();
-  const [extra, setExtra] = useState("");
+  const isOverstay = booking.check_out < today();
+  const extraNights = isOverstay
+    ? Math.max(1, nights(booking.check_out, today()))
+    : 0;
+  const pricePerNight =
+    nights(booking.check_in, booking.check_out) > 0
+      ? booking.total / nights(booking.check_in, booking.check_out)
+      : 0;
+  const suggestedExtra = isOverstay
+    ? Math.round(pricePerNight * extraNights)
+    : 0;
+  const [extra, setExtra] = useState(
+    suggestedExtra > 0 ? String(suggestedExtra) : "",
+  );
   const [note, setNote] = useState("");
   const [err, setErr] = useState("");
   const extraNum = Number(extra) || 0;
@@ -67,6 +80,19 @@ export function CheckoutDialog({
             Room {roomNo} · {booking.check_in} → {booking.check_out}
           </p>
         </DialogHeader>
+
+        {isOverstay && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800">
+            <p className="font-semibold">
+              Guest stayed beyond the booked check-out date
+              {extraNights > 1 ? ` (${extraNights} extra nights)` : " (1 extra night)"}.
+            </p>
+            <p className="mt-0.5 text-xs">
+              Add an extra charge if the stay should be billed. A suggested amount is
+              filled in below.
+            </p>
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl bg-sand-50/80 p-3.5">

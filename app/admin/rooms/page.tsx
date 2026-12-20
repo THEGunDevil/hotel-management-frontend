@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -45,13 +45,17 @@ export default function Rooms() {
   const { data, isLoading, error } = useRooms();
   const remove = useDeleteRoom();
   const setRoomStatus = useUpdateRoomStatus();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const { data: me } = useQuery({
     queryKey: ["user"],
     queryFn: fetchCurrentUser,
     staleTime: 5 * 60_000,
     retry: false,
   });
-  const admin = isAdmin(me);
+  // Keep the initial render identical to the server render: the server cannot
+  // resolve the signed-in user, so admin-gated UI must not appear until mount.
+  const admin = mounted && isAdmin(me);
   const [edit, setEdit] = useState<Room | "new" | null>(null);
   const [del, setDel] = useState<Room | null>(null);
   const [q, setQ] = useState("");
@@ -128,7 +132,7 @@ export default function Rooms() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map(({ label, value, icon: Icon, tone }) => (
           <div key={label} className="admin-surface flex items-center gap-4 p-4">
             <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}>

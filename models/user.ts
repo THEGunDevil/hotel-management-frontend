@@ -73,9 +73,12 @@ export interface Booking {
   source?: BookingSource;
   notes?: string;
   created_by?: string | null;
+  created_by_name?: string | null;
   checked_in_at?: string | null;
   checked_in_by?: string | null;
+  checked_in_by_name?: string | null;
   checked_out_at?: string | null;
   checked_out_by?: string | null;
+  checked_out_by_name?: string | null;
   created_at?: string;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   AlertTriangle,
@@ -65,7 +65,7 @@ function StayCard({
             {overdue && (
               <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[0.68rem] font-semibold text-red-700">
                 <AlertTriangle className="size-3" />
-                Past check-out date
+                Past check-out — extra charge applies
               </span>
             )}
           </div>
@@ -119,6 +119,19 @@ export default function CheckInOutPage() {
     (b) => ["Pending", "Confirmed"].includes(b.status) && b.check_in <= t,
   );
   const inHouse = all.filter((b) => b.status === "Checked-in");
+  const overstaying = inHouse.filter((b) => b.check_out < t);
+
+  const notifiedRef = useRef(false);
+  useEffect(() => {
+    if (!notifiedRef.current && overstaying.length > 0) {
+      notifiedRef.current = true;
+      toast.warning(
+        `${overstaying.length} guest${
+          overstaying.length === 1 ? "" : "s"
+        } past check-out date. Add an extra charge at check-out.`,
+      );
+    }
+  }, [overstaying.length]);
   const room = (id: string) => rooms.data?.find((r) => r.id === id);
   const roomNo = (id: string) => room(id)?.number ?? "?";
 

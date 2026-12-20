@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -108,6 +109,7 @@ export default function UsersPage() {
     setRoleDraft(detail.data.user.role);
     setBanReason("");
     setNotes(detail.data.user.notes || "");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
   }, [detail.data]);
 
   const changeRole = useChangeUserRole();

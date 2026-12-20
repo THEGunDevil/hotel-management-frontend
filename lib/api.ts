@@ -32,6 +32,8 @@ export interface Payment {
   kind: PaymentKind;
   trx_id?: string;
   status?: PaymentState;
+  recorded_by?: string | null;
+  recorded_by_name?: string | null;
   booking_reference?: string;
   user_name?: string;
   phone?: string;
