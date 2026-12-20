@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -45,8 +45,12 @@ export default function Rooms() {
   const { data, isLoading, error } = useRooms();
   const remove = useDeleteRoom();
   const setRoomStatus = useUpdateRoomStatus();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  // False on the server and during hydration, true after mount.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const { data: me } = useQuery({
     queryKey: ["user"],
     queryFn: fetchCurrentUser,

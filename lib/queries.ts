@@ -29,6 +29,8 @@ export const keys = {
   calendarAll: ["calendar"] as const,
   crmGuests: ["crm", "guests"] as const,
   auditLogs: ["audit", "logs"] as const,
+  nightAudit: (date: string) => ["night-audit", date] as const,
+  nightAuditHistory: ["night-audit", "history"] as const,
 } as const;
 
 // ---------- Reading data ----------
@@ -125,6 +127,19 @@ export const useGlobalSearch = (q: string) =>
     queryFn: () => adminApi.getGlobalSearch(q),
     enabled: q.trim().length >= 2,
   });
+export const useNightAudit = (date: string, enabled = true) =>
+  useQuery({
+    queryKey: keys.nightAudit(date),
+    queryFn: () => adminApi.getNightAudit(date),
+    enabled: enabled && !!date,
+    retry: false,
+  });
+export const useNightAuditHistory = (page: number, pageSize: number) =>
+  useQuery({
+    queryKey: [...keys.nightAuditHistory, page, pageSize],
+    queryFn: () => adminApi.getNightAuditHistory({ page, page_size: pageSize }),
+    placeholderData: keepPreviousData,
+  });
 
 // ---------- Changing data ----------
 function useAction<V, R>(
@@ -208,6 +223,22 @@ export const useSaveGuest = () =>
   useAction(api.saveGuest, [keys.guests, keys.activities]);
 export const useSaveSettings = () =>
   useAction(api.saveSettings, [keys.settings, keys.publicSettings, keys.auditLogs]);
+
+export const useRunNightAudit = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (date?: string) => adminApi.runNightAudit(date),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ["night-audit"] }),
+        qc.invalidateQueries({ queryKey: keys.bookings }),
+        qc.invalidateQueries({ queryKey: keys.auditLogs }),
+        qc.invalidateQueries({ queryKey: keys.activities }),
+        qc.invalidateQueries({ queryKey: keys.dashboard }),
+        qc.invalidateQueries({ queryKey: keys.rooms }),
+      ]),
+  });
+};
 
 export const useChangeUserRole = () =>
   useAction(

@@ -14,6 +14,7 @@ import {
   MessageCircle,
   Phone,
   Save,
+  Smartphone,
   Text,
   UserRound,
   Wallet,
@@ -57,6 +58,54 @@ const PHONE_PATTERN = /^01\d{3}-?\d{6}$/;
 const WHATSAPP_PATTERN = /^\+?[1-9]\d{7,14}$/;
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
 const HTTP_URL_PATTERN = /^https?:\/\/\S+\.\S+/i;
+const SENDER_ID_PATTERN = /^[A-Za-z0-9 ._-]*$/;
+
+function ToggleRow({
+  id,
+  checked,
+  onChange,
+  title,
+  description,
+  disabled = false,
+}: {
+  id: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  title: string;
+  description: string;
+  disabled?: boolean;
+}) {
+  return (
+    <label
+      htmlFor={id}
+      className={`flex items-start justify-between gap-4 rounded-xl border border-forest-950/8 bg-sand-50/70 p-4 ${
+        disabled ? "cursor-not-allowed opacity-70" : "cursor-pointer"
+      }`}
+    >
+      <span className="min-w-0">
+        <span className="block text-sm font-bold text-forest-950">{title}</span>
+        <span className="mt-0.5 block text-xs leading-5 text-ink-500">
+          {description}
+        </span>
+      </span>
+      <span className="relative inline-flex shrink-0 items-center">
+        <input
+          id={id}
+          type="checkbox"
+          checked={checked}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.checked)}
+          className="peer sr-only"
+        />
+        <span className="block h-6 w-11 rounded-full bg-forest-400/40 transition-colors peer-checked:bg-forest-500 peer-focus-visible:ring-3 peer-focus-visible:ring-forest-500/25" />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0.5 left-0.5 size-5 rounded-full bg-[#fff] shadow-sm transition-transform peer-checked:translate-x-5"
+        />
+      </span>
+    </label>
+  );
+}
 
 export function SettingsForm({ initial }: { initial: Settings }) {
   const qc = useQueryClient();
@@ -65,6 +114,9 @@ export function SettingsForm({ initial }: { initial: Settings }) {
   const [err, setErr] = useState<Record<string, string>>({});
 
   const dirty = JSON.stringify(f) !== JSON.stringify(baseline);
+  const hasSmsSender =
+    f.sms_sender_id.trim().length > 0 || Boolean(f.sms_sender_fallback);
+  const phoneToggleLocked = !hasSmsSender && !f.phone_verification_enabled;
 
   // Warn before leaving the page with unsaved edits.
   useEffect(() => {
@@ -136,6 +188,13 @@ export function SettingsForm({ initial }: { initial: Settings }) {
       f.deposit_percent > 99
     )
       e.deposit_percent = "Enter a percentage between 1 and 99.";
+    if (f.sms_sender_id.trim().length > 32)
+      e.sms_sender_id = "Keep the sender ID under 32 characters.";
+    else if (!SENDER_ID_PATTERN.test(f.sms_sender_id.trim()))
+      e.sms_sender_id = "Use letters, numbers, spaces, dots, dashes or underscores.";
+    else if (f.phone_verification_enabled && !hasSmsSender)
+      e.sms_sender_id =
+        "Add an SMS sender ID before turning on phone verification.";
     setErr(e);
     const messages = Object.values(e);
     if (messages.length) {
@@ -151,7 +210,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
 
   type TextKey = Exclude<
     keyof Settings,
-    "deposit_percent"
+    "deposit_percent" | "deposit_enabled" | "phone_verification_enabled"
   >;
 
   const field = (
@@ -205,7 +264,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
             "hotel_name",
             "Hotel name",
             <Building2 className="size-4" />,
-            "Hotel",
+            "Hotel name",
           )}
           {field(
             "tagline",
@@ -395,7 +454,14 @@ export function SettingsForm({ initial }: { initial: Settings }) {
         title="Booking payments"
         description="How much guests pay in advance when booking a room."
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-4">
+          <ToggleRow
+            id="settings-deposit-enabled"
+            checked={f.deposit_enabled}
+            onChange={(checked) => setF({ ...f, deposit_enabled: checked })}
+            title="Advance deposit"
+            description="Let guests pay a share of the total when they book. Turn off to offer pay at hotel only."
+          />
           <div className="space-y-1.5">
             <Label
               htmlFor="settings-deposit"
@@ -409,6 +475,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
               min={1}
               max={99}
               value={f.deposit_percent}
+              disabled={!f.deposit_enabled}
               onChange={(e) =>
                 setF({
                   ...f,
@@ -425,11 +492,71 @@ export function SettingsForm({ initial }: { initial: Settings }) {
               </p>
             ) : (
               <p className="text-xs leading-5 text-ink-500">
-                Guests can pay this share when booking. Use a value between 1
-                and 99.
+                {f.deposit_enabled
+                  ? "Guests can pay this share when booking. Use a value between 1 and 99."
+                  : "Advance deposit is off. Guests will only see pay at hotel."}
               </p>
             )}
           </div>
+        </div>
+      </Section>
+
+      <Section
+        icon={Smartphone}
+        title="Phone verification"
+        description="Ask guests to confirm their mobile number with an SMS code."
+      >
+        <div className="space-y-4">
+          {f.sms_last_error && (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs leading-5 text-red-800"
+            >
+              <p className="font-bold">SMS sending failed</p>
+              <p className="mt-1 break-words">{f.sms_last_error}</p>
+              <p className="mt-1">
+                Check your BulkSMSBD sender ID and account. Until SMS sending
+                works, new guest bookings skip SMS verification so guests can
+                still book.
+              </p>
+              {f.sms_last_error_at && (
+                <p className="mt-1 opacity-80">
+                  Last failed attempt:{" "}
+                  {new Date(f.sms_last_error_at).toLocaleString()}
+                </p>
+              )}
+            </div>
+          )}
+          <ToggleRow
+            id="settings-phone-verification"
+            checked={f.phone_verification_enabled}
+            disabled={phoneToggleLocked}
+            onChange={(checked) =>
+              setF({ ...f, phone_verification_enabled: checked })
+            }
+            title="Phone verification (SMS OTP)"
+            description="When on, new online booking requests need a 6-digit SMS code, and guests can verify their phone from the account page."
+          />
+          {!hasSmsSender && (
+            <p
+              role="alert"
+              className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-5 font-medium text-amber-800"
+            >
+              {f.phone_verification_enabled
+                ? "Phone verification is on, but no SMS sender ID is set. Add a sender ID below or turn it off before saving. Guests cannot verify by SMS without one."
+                : "Add an SMS sender ID below before turning on phone verification. Guest bookings need it to send SMS codes."}
+            </p>
+          )}
+          {field(
+            "sms_sender_id",
+            "SMS sender ID",
+            <Smartphone className="size-4" />,
+            "Approved BulkSMSBD sender ID",
+            "text",
+            f.sms_sender_fallback
+              ? "Approved sender ID from BulkSMSBD. Leave empty to use the server setting."
+              : "Approved sender ID from BulkSMSBD. Required before turning on phone verification.",
+          )}
         </div>
       </Section>
 

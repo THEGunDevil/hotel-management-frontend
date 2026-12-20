@@ -64,6 +64,7 @@ import {
   nightsText,
 } from "@/lib/api";
 import { formatDateLabel } from "@/lib/helpers";
+import { useAdminLang } from "@/lib/adminI18n";
 import {
   useBookings,
   useCancelBooking,
@@ -80,6 +81,7 @@ const statuses: BookingStatus[] = [
   "Checked-in",
   "Completed",
   "Cancelled",
+  "No-show",
 ];
 
 export default function Bookings() {
@@ -92,6 +94,7 @@ export default function Bookings() {
   const confirm = useConfirmBooking();
   const checkIn = useCheckInBooking();
   const cancelBookingMutation = useCancelBooking();
+  const { t, lang } = useAdminLang();
 
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<string>("all");
@@ -130,7 +133,7 @@ export default function Bookings() {
   const pendingCount = all.filter((b) => b.status === "Pending").length;
   const inHouseCount = all.filter((b) => b.status === "Checked-in").length;
   const outstanding = all
-    .filter((b) => b.status !== "Cancelled")
+    .filter((b) => b.status !== "Cancelled" && b.status !== "No-show")
     .reduce((sum, b) => sum + Math.max(0, balanceFor(b)), 0);
 
   const paymentLine = (b: Booking) => {
@@ -193,7 +196,7 @@ export default function Bookings() {
             disabled={busy}
             onClick={() => doConfirm(b)}
           >
-            Confirm
+            {t("Confirm")}
           </Button>
         )}
         {b.status === "Confirmed" && (
@@ -203,7 +206,7 @@ export default function Bookings() {
             disabled={busy}
             onClick={() => doCheckIn(b)}
           >
-            Check in
+            {t("Check in")}
           </Button>
         )}
         {b.status === "Checked-in" && (
@@ -213,7 +216,7 @@ export default function Bookings() {
             disabled={busy}
             onClick={() => setOut(b)}
           >
-            Check out
+            {t("Check out")}
           </Button>
         )}
         {(b.status === "Pending" || b.status === "Confirmed") && (
@@ -224,7 +227,7 @@ export default function Bookings() {
             disabled={busy}
             onClick={() => setCancel(b)}
           >
-            Cancel
+            {t("Cancel")}
           </Button>
         )}
       </div>
@@ -239,14 +242,14 @@ export default function Bookings() {
         setPage(1);
       }}
     >
-      <SelectTrigger className="h-10 sm:w-44" aria-label="Filter by status">
+      <SelectTrigger className="h-10 w-full sm:w-44" aria-label={t("Filter by status")}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="all">All statuses</SelectItem>
+        <SelectItem value="all">{t("All statuses")}</SelectItem>
         {statuses.map((s) => (
           <SelectItem key={s} value={s}>
-            {s}
+            {t(s)}
           </SelectItem>
         ))}
       </SelectContent>
@@ -262,7 +265,7 @@ export default function Bookings() {
         actions={
           <Button onClick={() => setOpen(true)} className="h-10">
             <Plus className="size-4" />
-            New booking
+            {t("New booking")}
           </Button>
         }
       />
@@ -271,25 +274,25 @@ export default function Bookings() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
           {
-            label: "Total bookings",
+            label: t("Total bookings"),
             value: all.length,
             icon: Calendar,
             tone: "bg-forest-50 text-forest-700",
           },
           {
-            label: "Awaiting confirmation",
+            label: t("Awaiting confirmation"),
             value: pendingCount,
             icon: ShieldCheck,
             tone: "bg-amber-50 text-amber-700",
           },
           {
-            label: "Staying now",
+            label: t("Staying now"),
             value: inHouseCount,
             icon: Users,
             tone: "bg-sky-50 text-sky-700",
           },
           {
-            label: "Outstanding balance",
+            label: t("Outstanding balance"),
             value: bdt(outstanding),
             icon: Wallet,
             tone: "bg-cream-100 text-clay-600",
@@ -317,13 +320,13 @@ export default function Bookings() {
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-500/60" />
           <Input
             className="h-10 pl-10"
-            placeholder="Search by guest, phone, room or reference"
+            placeholder={t("Search by guest, phone, room or reference")}
             value={q}
             onChange={(e) => {
               setQ(e.target.value);
               setPage(1);
             }}
-            aria-label="Search bookings"
+            aria-label={t("Search bookings")}
           />
         </div>
         {filterOptions}
@@ -341,13 +344,13 @@ export default function Bookings() {
             <div className="space-y-1">
               <p className="font-semibold text-forest-950">
                 {all.length === 0
-                  ? "No bookings yet"
-                  : "No bookings match your search"}
+                  ? t("No bookings yet")
+                  : t("No bookings match your search")}
               </p>
               <p className="text-sm text-ink-500">
                 {all.length === 0
-                  ? "Create the first booking to get started."
-                  : "Try another name, phone number, or reset the status filter."}
+                  ? t("Create the first booking to get started.")
+                  : t("Try another name, phone number, or reset the status filter.")}
               </p>
             </div>
             {(q || filter !== "all") && (
@@ -360,7 +363,7 @@ export default function Bookings() {
                 }}
               >
                 <X className="size-4" />
-                Clear filters
+                {t("Clear filters")}
               </Button>
             )}
           </div>
@@ -480,25 +483,25 @@ export default function Bookings() {
 
                     <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-sand-50/80 p-3 text-xs">
                       <div>
-                        <p className="text-ink-500">Room</p>
+                        <p className="text-ink-500">{t("Room")}</p>
                         <p className="font-semibold text-forest-950">
                           {num(b.room_id)} · {roomFor(b.room_id)?.type ?? "—"}
                         </p>
                       </div>
                       <div>
-                        <p className="text-ink-500">Total</p>
+                        <p className="text-ink-500">{t("Total")}</p>
                         <p className="font-semibold text-forest-950">
                           {bdt(b.total + (b.extra ?? 0))}
                         </p>
                       </div>
                       <div>
-                        <p className="text-ink-500">Check-in</p>
+                        <p className="text-ink-500">{t("Check-in")}</p>
                         <p className="font-semibold text-forest-950">
                           {formatDateLabel(b.check_in)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-ink-500">Check-out</p>
+                        <p className="text-ink-500">{t("Check-out")}</p>
                         <p className="font-semibold text-forest-950">
                           {formatDateLabel(b.check_out)}
                         </p>
@@ -507,7 +510,11 @@ export default function Bookings() {
 
                     <p className="mt-3 text-xs text-ink-500">
                       {b.payment_plan} ·{" "}
-                      {balance <= 0 ? "Paid in full" : `${bdt(balance)} due`}
+                      {balance <= 0
+                        ? t("Paid in full")
+                        : lang === "bn"
+                          ? `${bdt(balance)} বকেয়া`
+                          : `${bdt(balance)} due`}
                     </p>
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -518,7 +525,7 @@ export default function Bookings() {
                         className="h-8"
                         onClick={() => setDetail(b)}
                       >
-                        Details
+                        {t("Details")}
                       </Button>
                     </div>
                   </article>
@@ -544,7 +551,7 @@ export default function Bookings() {
           {detail && (
             <>
               <DialogHeader>
-                <DialogTitle>Booking details</DialogTitle>
+                <DialogTitle>{t("Booking details")}</DialogTitle>
               </DialogHeader>
               <div className="flex items-center justify-between gap-3 rounded-xl bg-cream-50 p-4">
                 <div className="min-w-0">

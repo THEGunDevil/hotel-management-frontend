@@ -32,6 +32,7 @@ import {
   useSiteSettings,
 } from "@/lib/queries";
 import { formatTime12 } from "@/lib/siteSettings";
+import { useAdminLang } from "@/lib/adminI18n";
 
 function StayCard({
   b,
@@ -52,6 +53,7 @@ function StayCard({
   busy?: boolean;
   overdue?: boolean;
 }) {
+  const { t } = useAdminLang();
   return (
     <li className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
@@ -65,15 +67,15 @@ function StayCard({
             {overdue && (
               <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[0.68rem] font-semibold text-red-700">
                 <AlertTriangle className="size-3" />
-                Past check-out — extra charge applies
+                {t("Past check-out — extra charge applies")}
               </span>
             )}
           </div>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
             <span className="inline-flex items-center gap-1 font-semibold text-forest-800">
               <BedDouble className="size-3.5" />
-              Room {roomNo}
-              {roomStatus ? ` · ${roomStatus}` : ""}
+              {t("Room")} {roomNo}
+              {roomStatus ? ` · ${t(roomStatus)}` : ""}
             </span>
             <span className="inline-flex items-center gap-1">
               <CalendarCheck className="size-3.5" />
@@ -106,6 +108,7 @@ export default function CheckInOutPage() {
   const payments = usePayments();
   const confirm = useConfirmBooking();
   const checkIn = useCheckInBooking();
+  const { t: tr, lang } = useAdminLang();
 
   const [out, setOut] = useState<Booking | null>(null);
   const [invoice, setInvoice] = useState<string | null>(null);
@@ -156,9 +159,20 @@ export default function CheckInOutPage() {
     const balance = Math.max(0, totalDue - paid);
 
     if (b.payment_plan === "Advance deposit") {
+      if (lang === "bn") {
+        return `${bdt(deposit)} অগ্রিম পরিশোধিত · ${
+          balance > 0 ? `${bdt(balance)} বকেয়া` : "সম্পূর্ণ পরিশোধিত"
+        }`;
+      }
       return `${bdt(deposit)} deposit paid · ${
         balance > 0 ? `${bdt(balance)} balance` : "paid in full"
       }`;
+    }
+
+    if (lang === "bn") {
+      return balance > 0
+        ? `হোটেলে পরিশোধ · ${bdt(balance)} বকেয়া`
+        : "সম্পূর্ণ পরিশোধিত";
     }
 
     return balance > 0
@@ -199,11 +213,11 @@ export default function CheckInOutPage() {
               className="h-10"
             >
               <Plus className="size-4" />
-              New booking
+              {tr("New booking")}
             </Button>
             <Button onClick={() => setWalkInOpen(true)} className="h-10">
               <Plus className="size-4" />
-              Walk-in check-in
+              {tr("Walk-in check-in")}
             </Button>
           </div>
         }
@@ -213,19 +227,19 @@ export default function CheckInOutPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         {[
           {
-            label: "Waiting to check in",
+            label: tr("Waiting to check in"),
             value: arriving.length,
             icon: LogIn,
             tone: "bg-forest-50 text-forest-700",
           },
           {
-            label: "Staying now",
+            label: tr("Staying now"),
             value: inHouse.length,
             icon: Users,
             tone: "bg-sky-50 text-sky-700",
           },
           {
-            label: "Balance on arrivals",
+            label: tr("Balance on arrivals"),
             value: bdt(awaitingBalance),
             icon: Clock,
             tone: "bg-amber-50 text-amber-700",
@@ -261,10 +275,11 @@ export default function CheckInOutPage() {
                 </span>
                 <div>
                   <h2 className="text-sm font-bold text-forest-950">
-                    Arrivals & pending
+                    {tr("Arrivals & pending")}
                   </h2>
                   <p className="text-xs text-ink-500">
-                    Confirmed guests can check in from {formatTime12(site.check_in_time)}
+                    {tr("Confirmed guests can check in from")}{" "}
+                    {formatTime12(site.check_in_time)}
                   </p>
                 </div>
               </div>
@@ -278,10 +293,10 @@ export default function CheckInOutPage() {
                   <BedDouble className="size-5" />
                 </span>
                 <p className="text-sm font-semibold text-forest-950">
-                  No guests waiting to check in
+                  {tr("No guests waiting to check in")}
                 </p>
                 <p className="text-xs text-ink-500">
-                  New arrivals for today will appear here.
+                  {tr("New arrivals for today will appear here.")}
                 </p>
               </div>
             ) : (
@@ -301,11 +316,11 @@ export default function CheckInOutPage() {
                       actionLabel={
                         busy
                           ? isPending
-                            ? "Confirming…"
-                            : "Checking in…"
+                            ? tr("Confirming…")
+                            : tr("Checking in…")
                           : isPending
-                            ? "Confirm"
-                            : "Check in"
+                            ? tr("Confirm")
+                            : tr("Check in")
                       }
                       onClick={() =>
                         isPending ? confirmBooking(b) : checkInBooking(b)
@@ -327,10 +342,10 @@ export default function CheckInOutPage() {
                 </span>
                 <div>
                   <h2 className="text-sm font-bold text-forest-950">
-                    Staying now
+                    {tr("Staying now")}
                   </h2>
                   <p className="text-xs text-ink-500">
-                    Check out by {formatTime12(site.check_out_time)}
+                    {tr("Check out by")} {formatTime12(site.check_out_time)}
                   </p>
                 </div>
               </div>
@@ -344,10 +359,10 @@ export default function CheckInOutPage() {
                   <LogOut className="size-5" />
                 </span>
                 <p className="text-sm font-semibold text-forest-950">
-                  No guests staying right now
+                  {tr("No guests staying right now")}
                 </p>
                 <p className="text-xs text-ink-500">
-                  Checked-in guests will appear here.
+                  {tr("Checked-in guests will appear here.")}
                 </p>
               </div>
             ) : (
@@ -358,7 +373,7 @@ export default function CheckInOutPage() {
                     b={b}
                     roomNo={roomNo(b.room_id)}
                     label={paymentNote(b)}
-                    actionLabel="Check out"
+                    actionLabel={tr("Check out")}
                     onClick={() => setOut(b)}
                     overdue={b.check_out < t}
                   />

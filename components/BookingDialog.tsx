@@ -62,6 +62,8 @@ export function BookingDialog({ onClose }: { onClose: () => void }) {
   // These are previews. The backend works out the real total and deposit.
   const total = room ? nights(f.check_in, f.check_out) * room.price : 0;
   const percent = site.deposit_percent;
+  const depositEnabled = site.deposit_enabled;
+  const activePlan: PaymentPlan = depositEnabled ? plan : "Pay at hotel";
   const advance = calculateDepositAmount(total, percent);
 
   const submit = () => {
@@ -82,13 +84,13 @@ export function BookingDialog({ onClose }: { onClose: () => void }) {
         room_id: f.roomId,
         check_in: f.check_in,
         check_out: f.check_out,
-        payment_plan: plan,
-        ...(plan === "Advance deposit" && { deposit_method: method }),
+        payment_plan: activePlan,
+        ...(activePlan === "Advance deposit" && { deposit_method: method }),
       },
       {
         onSuccess: () => {
           toast.success(
-            plan === "Advance deposit"
+            activePlan === "Advance deposit"
               ? "Booking created with advance deposit"
               : "Booking created",
           );
@@ -273,7 +275,7 @@ export function BookingDialog({ onClose }: { onClose: () => void }) {
                   Payment plan
                 </Label>
                 <Select
-                  value={plan}
+                  value={activePlan}
                   onValueChange={(v) => v && setPlan(v as PaymentPlan)}
                 >
                   <SelectTrigger id="bk-plan">
@@ -283,13 +285,15 @@ export function BookingDialog({ onClose }: { onClose: () => void }) {
                     <SelectItem value="Pay at hotel">
                       Pay at hotel (collect at check-in)
                     </SelectItem>
-                    <SelectItem value="Advance deposit">
-                      Advance deposit ({percent}%) now
-                    </SelectItem>
+                    {depositEnabled && (
+                      <SelectItem value="Advance deposit">
+                        Advance deposit ({percent}%) now
+                      </SelectItem>
+                    )}
                   </SelectContent>
                 </Select>
               </div>
-              {plan === "Advance deposit" && (
+              {activePlan === "Advance deposit" && (
                 <div className="space-y-1.5">
                   <Label
                     htmlFor="bk-method"
@@ -325,7 +329,7 @@ export function BookingDialog({ onClose }: { onClose: () => void }) {
                   </span>
                   <b className="text-forest-950">{bdt(total)}</b>
                 </div>
-                {plan === "Advance deposit" ? (
+                {activePlan === "Advance deposit" ? (
                   <p className="text-xs leading-5 text-ink-500">
                     Deposit now about{" "}
                     <b className="text-forest-800">{bdt(advance)}</b> · balance

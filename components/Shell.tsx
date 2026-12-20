@@ -11,6 +11,7 @@ import {
   CalendarCheck,
   CalendarDays,
   ChevronRight,
+  ClipboardCheck,
   ExternalLink,
   Inbox,
   LayoutDashboard,
@@ -30,6 +31,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { LanguageToggle } from "@/components/LanguageToggle";
+import { useAdminLang } from "@/lib/adminI18n";
 import { fetchCurrentUser, logoutRequest } from "@/lib/authApi";
 import { getBookings, today } from "@/lib/api";
 import { isAdmin } from "@/lib/permissions";
@@ -70,6 +74,7 @@ const nav: NavGroup[] = [
       { href: "/admin/users", label: "Users", icon: UsersRound, adminOnly: true },
       { href: "/admin/staff", label: "Staff", icon: UserCog, adminOnly: true },
       { href: "/admin/reports", label: "Reports", icon: BarChart3, adminOnly: true },
+      { href: "/admin/night-audit", label: "Night audit", icon: ClipboardCheck, adminOnly: true },
       { href: "/admin/audit", label: "Audit log", icon: ScrollText, adminOnly: true },
       { href: "/admin/settings", label: "Settings", icon: Settings, adminOnly: true },
     ],
@@ -109,6 +114,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const qc = useQueryClient();
   const site = useSiteSettings();
+  const { t } = useAdminLang();
   const [open, setOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [mobileSearch, setMobileSearch] = useState(false);
@@ -184,20 +190,24 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-sand-50 text-forest-950 md:flex">
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/10 bg-forest-950 px-4 text-white md:hidden">
-        <div className="flex items-center gap-2.5">
-          <span className="grid size-8 place-items-center rounded-lg bg-white/10 text-gold-400">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-white/10 bg-forest-950 px-3 text-white sm:px-4 md:hidden">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/10 text-gold-400">
             <BrandMark className="size-4" />
           </span>
-          <span className="text-sm font-bold tracking-tight">{site.hotel_name}</span>
-          <span className="rounded-full bg-white/10 px-2 py-0.5 text-[0.6rem] font-bold tracking-wider text-gold-300 uppercase">
-            {admin ? "Admin" : "Staff"}
+          <span className="max-w-[8.5rem] truncate text-sm font-bold tracking-tight sm:max-w-none">
+            {site.hotel_name}
+          </span>
+          <span className="hidden rounded-full bg-white/10 px-2 py-0.5 text-[0.6rem] font-bold tracking-wider text-gold-300 uppercase sm:inline-flex">
+            {t(admin ? "Admin" : "Staff")}
           </span>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
+          <LanguageToggle tone="dark" className="border-transparent bg-transparent" />
+          <ThemeToggle tone="dark" className="border-transparent" />
           <button
             type="button"
-            aria-label="Search"
+            aria-label={t("Search")}
             onClick={() => setMobileSearch((v) => !v)}
             className="grid size-9 cursor-pointer place-items-center rounded-lg text-cream-100 transition-colors hover:bg-white/10"
           >
@@ -205,7 +215,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </button>
           <button
             type="button"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={t(open ? "Close menu" : "Open menu")}
             aria-expanded={open}
             aria-controls="admin-sidebar"
             onClick={() => setOpen((v) => !v)}
@@ -247,12 +257,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
               {site.hotel_name}
             </div>
             <div className="mt-0.5 text-[0.62rem] font-bold tracking-[0.18em] text-gold-400/80 uppercase">
-              {admin ? "Management" : "Staff portal"}
+              {t(admin ? "Management" : "Staff portal")}
             </div>
           </div>
           <button
             type="button"
-            aria-label="Close menu"
+            aria-label={t("Close menu")}
             onClick={() => setOpen(false)}
             className="ml-auto grid size-8 cursor-pointer place-items-center rounded-lg text-cream-100/70 hover:bg-white/10 md:hidden"
           >
@@ -265,7 +275,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <div key={group.title ?? i} className="space-y-1">
               {group.title && (
                 <p className="px-3 pb-1.5 text-[0.6rem] font-bold tracking-[0.2em] text-cream-100/40 uppercase">
-                  {group.title}
+                  {t(group.title)}
                 </p>
               )}
               {group.items.map(({ href, label, icon: Icon, ...rest }) => {
@@ -294,7 +304,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                           : "text-cream-100/45 group-hover:text-cream-100"
                       }`}
                     />
-                    {label}
+                    {t(label)}
                     {href === "/admin/check-in-out" && overdueCount > 0 ? (
                       <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 py-0.5 text-[0.65rem] font-bold text-white">
                         {overdueCount}
@@ -323,13 +333,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   {user.user_name || "Staff"}
                 </p>
                 <p className="truncate text-[0.65rem] text-cream-100/50 capitalize">
-                  {user.role}
+                  {t(user.role)}
                 </p>
               </div>
               <button
                 type="button"
-                aria-label="Sign out"
-                title="Sign out"
+                aria-label={t("Sign out")}
+                title={t("Sign out")}
                 onClick={() => {
                   logout.reset();
                   setLogoutOpen(true);
@@ -345,7 +355,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold text-cream-100/60 transition-colors hover:bg-white/5 hover:text-white"
           >
             <ExternalLink className="size-4" />
-            View public website
+            {t("View public website")}
           </Link>
         </div>
       </aside>
@@ -354,48 +364,97 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 hidden h-14 items-center justify-between gap-4 border-b border-forest-950/8 bg-sand-50/90 px-6 backdrop-blur-md md:flex lg:px-8">
           <div className="flex items-center gap-2 text-sm">
-            <span className="font-semibold text-ink-500">Admin</span>
+            <span className="font-semibold text-ink-500">{t("Admin")}</span>
             <ChevronRight className="size-3.5 text-ink-500/40" />
             <span className="font-bold text-forest-950">
-              {current?.label ?? "Dashboard"}
+              {t(current?.label ?? "Dashboard")}
             </span>
           </div>
           <div className="flex items-center gap-3">
             <GlobalSearch admin={admin} />
-            <span className="h-4 w-px bg-forest-950/10" />
+            <LanguageToggle />
+            <ThemeToggle />
+            <span className="hidden h-4 w-px bg-forest-950/10 lg:block" />
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 transition-colors hover:text-forest-900"
+              className="hidden items-center gap-1.5 text-xs font-semibold text-ink-500 transition-colors hover:text-forest-900 lg:inline-flex"
             >
               <ExternalLink className="size-3.5" />
-              Public site
+              {t("Public site")}
             </Link>
-            <span className="h-4 w-px bg-forest-950/10" />
+            <span className="hidden h-4 w-px bg-forest-950/10 lg:block" />
             <div className="flex items-center gap-2 text-xs font-semibold text-forest-950">
               <span className="grid size-7 place-items-center rounded-full bg-forest-900 text-[0.65rem] font-bold text-gold-400">
                 {(user?.user_name || "S").trim().charAt(0).toUpperCase()}
               </span>
-              {user?.user_name || "Staff"}
+              <span className="hidden lg:inline">
+                {user?.user_name || t("Staff")}
+              </span>
             </div>
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="min-w-0 flex-1 p-4 pb-24 sm:px-6 sm:pt-6 md:pb-8 lg:p-8">
           <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
       </div>
 
+      {/* Mobile quick bar */}
+      <nav
+        aria-label={t("Menu")}
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 items-stretch border-t border-forest-950/10 bg-white px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-18px_rgba(8,37,28,0.5)] md:hidden"
+      >
+        {[
+          { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+          { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck },
+          { href: "/admin/check-in-out", label: "Check-in", icon: LogIn },
+        ].map(({ href, label, icon: Icon }) => {
+          const active = isActive(path, href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={`flex flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-[0.62rem] font-semibold transition-colors ${
+                active
+                  ? "bg-forest-50 text-forest-800"
+                  : "text-ink-500 hover:bg-sand-50"
+              }`}
+            >
+              <span className="relative">
+                <Icon className="size-5" />
+                {href === "/admin/bookings" && pendingCount > 0 && (
+                  <span className="absolute -top-1.5 -right-2.5 grid min-w-4 place-items-center rounded-full bg-gold-400 px-0.5 text-[0.55rem] font-bold text-forest-950">
+                    {pendingCount}
+                  </span>
+                )}
+              </span>
+              <span className="truncate">{t(label)}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={t("Open menu")}
+          className="flex flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-[0.62rem] font-semibold text-ink-500 transition-colors hover:bg-sand-50"
+        >
+          <Menu className="size-5" />
+          <span>{t("Menu")}</span>
+        </button>
+      </nav>
+
       <ConfirmDialog
         open={logoutOpen}
-        title="Sign out of the admin portal?"
+        title={t("Sign out of the admin portal?")}
         message={
           logout.isError
-            ? `Logout failed: ${logout.error.message}`
-            : "You will need to sign in again to manage bookings, rooms and payments."
+            ? `${t("Logout failed:")} ${logout.error.message}`
+            : t("You will need to sign in again to manage bookings, rooms and payments.")
         }
-        confirmLabel="Sign out"
-        cancelLabel="Stay signed in"
-        loadingLabel="Signing out..."
+        confirmLabel={t("Sign out")}
+        cancelLabel={t("Stay signed in")}
+        loadingLabel={t("Signing out...")}
         isLoading={logout.isPending}
         onConfirm={() => logout.mutate()}
         onCancel={() => {
@@ -416,6 +475,7 @@ function GlobalSearch({
   autoFocus?: boolean;
   onNavigate?: () => void;
 }) {
+  const { t, lang } = useAdminLang();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(false);
@@ -451,7 +511,7 @@ function GlobalSearch({
   return (
     <div
       ref={wrapRef}
-      className="relative w-full md:w-64 lg:w-80"
+      className="relative w-full md:w-40 lg:w-80"
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
           setOpen(false);
@@ -480,8 +540,8 @@ function GlobalSearch({
             inputRef.current?.blur();
           }
         }}
-        placeholder="Search bookings, guests, rooms…"
-        aria-label="Global search"
+        placeholder={t("Search bookings, guests, rooms…")}
+        aria-label={t("Global search")}
         className={`h-9 w-full rounded-xl border border-forest-950/10 bg-white pr-9 pl-9 text-xs text-forest-950 outline-none transition-colors placeholder:text-ink-500/60 focus:border-forest-700 ${
           active ? "ring-2 ring-forest-700/10" : ""
         }`}
@@ -493,21 +553,25 @@ function GlobalSearch({
       {show && (
         <div className="absolute top-full right-0 left-0 z-50 mt-1.5 max-h-96 w-full min-w-72 overflow-y-auto rounded-xl border border-forest-950/10 bg-white p-2 shadow-xl">
           {results.isLoading ? (
-            <p className="px-3 py-4 text-center text-xs text-ink-500">Searching…</p>
+            <p className="px-3 py-4 text-center text-xs text-ink-500">
+              {t("Searching…")}
+            </p>
           ) : results.error ? (
             <p className="px-3 py-4 text-center text-xs text-red-600">
-              Search failed. Try again.
+              {t("Search failed. Try again.")}
             </p>
           ) : !hasAny ? (
             <p className="px-3 py-4 text-center text-xs text-ink-500">
-              No matches for “{q.trim()}”.
+              {lang === "bn"
+                ? `“${q.trim()}” খুঁজে পাওয়া যায়নি।`
+                : `No matches for “${q.trim()}”.`}
             </p>
           ) : (
             <div className="space-y-2.5">
               {data && (data.bookings ?? []).length > 0 && (
                 <div>
                   <p className="px-2 pb-1 text-[0.6rem] font-bold tracking-wider text-ink-500 uppercase">
-                    Bookings
+                    {t("Bookings")}
                   </p>
                   {(data.bookings ?? []).slice(0, 5).map((b) => (
                     <Link
@@ -538,7 +602,7 @@ function GlobalSearch({
               {admin && data && (data.users ?? []).length > 0 && (
                 <div>
                   <p className="px-2 pb-1 text-[0.6rem] font-bold tracking-wider text-ink-500 uppercase">
-                    Users
+                    {t("Users")}
                   </p>
                   {(data.users ?? []).slice(0, 5).map((u) => (
                     <Link
@@ -568,7 +632,7 @@ function GlobalSearch({
               {data && (data.rooms ?? []).length > 0 && (
                 <div>
                   <p className="px-2 pb-1 text-[0.6rem] font-bold tracking-wider text-ink-500 uppercase">
-                    Rooms
+                    {t("Rooms")}
                   </p>
                   {(data.rooms ?? []).slice(0, 5).map((r) => (
                     <Link
@@ -626,10 +690,11 @@ export function PageState({
   onRetry,
   children,
 }: PageStateProps) {
+  const { t } = useAdminLang();
   if (loading)
     return (
       <div role="status" aria-live="polite" className="space-y-4">
-        <span className="sr-only">Loading…</span>
+        <span className="sr-only">{t("Loading…")}</span>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-28 rounded-2xl" />
@@ -653,10 +718,10 @@ export function PageState({
         </span>
         <div className="space-y-1">
           <p className="font-semibold text-forest-950">
-            Could not load this page
+            {t("Could not load this page")}
           </p>
           <p className="text-sm text-ink-500">
-            Check your connection and try again.
+            {t("Check your connection and try again.")}
           </p>
         </div>
         <Button
@@ -665,7 +730,7 @@ export function PageState({
           className="mt-1"
         >
           <RefreshCw className="size-4" />
-          Try again
+          {t("Try again")}
         </Button>
       </div>
     );
@@ -677,9 +742,9 @@ export function PageState({
           <Inbox className="size-5" />
         </span>
         <div className="space-y-1">
-          <p className="font-semibold text-forest-950">Nothing here yet</p>
+          <p className="font-semibold text-forest-950">{t("Nothing here yet")}</p>
           <p className="text-sm text-ink-500">
-            New records will appear here as they are added.
+            {t("New records will appear here as they are added.")}
           </p>
         </div>
       </div>

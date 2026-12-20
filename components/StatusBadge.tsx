@@ -1,4 +1,7 @@
+"use client";
+
 import { cn } from "cn";
+import { useAdminLang } from "@/lib/adminI18n";
 
 type Tone = {
   bg: string;
@@ -13,6 +16,7 @@ const TONES: Record<string, Tone> = {
   Completed: { bg: "bg-sand-100", text: "text-ink-700", dot: "bg-ink-500" },
   "Checked-out": { bg: "bg-sand-100", text: "text-ink-700", dot: "bg-ink-500" },
   Cancelled: { bg: "bg-red-50", text: "text-red-700", dot: "bg-red-500" },
+  "No-show": { bg: "bg-red-50", text: "text-red-700", dot: "bg-red-500" },
   Available: { bg: "bg-forest-50", text: "text-forest-800", dot: "bg-forest-500" },
   Active: { bg: "bg-forest-50", text: "text-forest-800", dot: "bg-forest-500" },
   Banned: { bg: "bg-red-50", text: "text-red-700", dot: "bg-red-500" },
@@ -43,6 +47,7 @@ export function StatusBadge({
   className?: string;
   hideDot?: boolean;
 }) {
+  const { t } = useAdminLang();
   const tone = TONES[status] ?? FALLBACK;
   return (
     <span
@@ -56,7 +61,7 @@ export function StatusBadge({
       {!hideDot && (
         <span aria-hidden="true" className={cn("size-1.5 rounded-full", tone.dot)} />
       )}
-      {status}
+      {t(status)}
     </span>
   );
 }

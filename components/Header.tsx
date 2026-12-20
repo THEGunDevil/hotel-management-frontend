@@ -18,6 +18,8 @@ import {
 
 import { Button } from "./ui/button";
 import ConfirmDialog from "./ConfirmDialog";
+import { ThemeToggle } from "./ThemeToggle";
+import { LanguageToggle } from "./LanguageToggle";
 import { fetchCurrentUser, logoutRequest } from "@/lib/authApi";
 import { useSiteSettings } from "@/lib/queries";
 import { telHref } from "@/lib/siteSettings";
@@ -148,6 +150,8 @@ function Header() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <LanguageToggle />
+            <ThemeToggle />
             {isUserLoading ? (
               <div className="hidden h-9 w-28 animate-pulse rounded-lg bg-forest-950/8 sm:block" />
             ) : user ? (
@@ -237,6 +241,9 @@ function Header() {
               })}
             </nav>
 
+            <div className="mt-3 flex items-center justify-center border-t border-forest-950/8 pt-3">
+              <LanguageToggle />
+            </div>
             <div className="mt-4 flex flex-col gap-2 border-t border-forest-950/8 pt-4">
               {user ? (
                 <>

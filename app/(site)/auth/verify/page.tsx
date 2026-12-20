@@ -22,6 +22,7 @@ import {
   logoutRequest,
   sendOtp,
   verifyOtp,
+  type OtpChannel,
 } from "@/lib/authApi";
 import { useSiteSettings } from "@/lib/queries";
 
@@ -30,9 +31,11 @@ export default function VerifyPage() {
   const qc = useQueryClient();
   const site = useSiteSettings();
   const [code, setCode] = useState("");
+  const [channel, setChannel] = useState<OtpChannel>("email");
   const [notice, setNotice] = useState("");
   const [cooldown, setCooldown] = useState(0);
   const sentFor = useRef<string | null>(null);
+  const phoneAvailable = site.phone_verification_enabled;
 
   const user = useQuery({
     queryKey: ["user"],
@@ -41,16 +44,20 @@ export default function VerifyPage() {
   });
 
   const send = useMutation({
-    mutationFn: () => sendOtp("email"),
-    onSuccess: () => {
-      setNotice("A new 6-digit code is on its way.");
+    mutationFn: (ch: OtpChannel) => sendOtp(ch),
+    onSuccess: (_data, ch) => {
+      setNotice(
+        ch === "phone"
+          ? "A new 6-digit code is on its way to your phone."
+          : "A new 6-digit code is on its way to your email.",
+      );
       setCooldown(60);
     },
   });
 
   const verify = useMutation({
-    mutationFn: (codeValue: string) =>
-      verifyOtp({ channel: "email", code: codeValue }),
+    mutationFn: ({ codeValue, ch }: { codeValue: string; ch: OtpChannel }) =>
+      verifyOtp({ channel: ch, code: codeValue }),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["user"] });
       router.replace("/my-bookings");
@@ -81,9 +88,19 @@ export default function VerifyPage() {
       setCooldown(60);
       return;
     }
-    send.mutate();
+    send.mutate("email");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user.data]);
+
+  function chooseChannel(next: OtpChannel) {
+    if (next === channel) return;
+    setChannel(next);
+    setCode("");
+    verify.reset();
+    send.reset();
+    setNotice("");
+    send.mutate(next);
+  }
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -145,15 +162,42 @@ export default function VerifyPage() {
                 <div>
                   <span className="site-eyebrow">One last step</span>
                   <h1 className="font-display text-2xl font-semibold text-forest-950 sm:text-3xl">
-                    Verify your email
+                    Verify your {channel === "phone" ? "phone" : "email"}
                   </h1>
                 </div>
               </div>
 
+              {phoneAvailable && (
+                <div
+                  role="tablist"
+                  aria-label="Verification method"
+                  className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-sand-100 p-1"
+                >
+                  {(["email", "phone"] as OtpChannel[]).map((ch) => (
+                    <button
+                      key={ch}
+                      type="button"
+                      role="tab"
+                      aria-selected={channel === ch}
+                      onClick={() => chooseChannel(ch)}
+                      className={`h-9 cursor-pointer rounded-lg text-xs font-bold capitalize transition-colors ${
+                        channel === ch
+                          ? "bg-white text-forest-950 shadow-sm"
+                          : "text-ink-500 hover:text-forest-900"
+                      }`}
+                    >
+                      {ch}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <p className="mt-4 text-sm leading-7 text-ink-500">
                 We sent a 6-digit code to{" "}
                 <b className="font-semibold text-forest-950">
-                  {user.data.email || "your email address"}
+                  {channel === "phone"
+                    ? user.data.phone || "your phone number"
+                    : user.data.email || "your email address"}
                 </b>
                 . Enter it below to finish setting up your {site.hotel_name} guest
                 account. You can also verify later from the reminder banner.
@@ -182,7 +226,8 @@ export default function VerifyPage() {
                 className="mt-5 space-y-4"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (code.length === 6) verify.mutate(code);
+                  if (code.length === 6)
+                    verify.mutate({ codeValue: code, ch: channel });
                 }}
               >
                 <div className="space-y-1.5">
@@ -206,8 +251,10 @@ export default function VerifyPage() {
                     className="h-14 rounded-xl text-center font-mono text-2xl tracking-[0.55em]"
                   />
                   <p className="text-xs text-ink-500">
-                    The code expires in 10 minutes. Check your spam folder if it
-                    has not arrived.
+                    The code expires in 10 minutes.{" "}
+                    {channel === "phone"
+                      ? "Check that your number is correct and try again if it has not arrived."
+                      : "Check your spam folder if it has not arrived."}
                   </p>
                 </div>
 
@@ -222,6 +269,8 @@ export default function VerifyPage() {
                       <Loader2 className="size-4 animate-spin" />
                       Checking…
                     </>
+                  ) : channel === "phone" ? (
+                    "Verify phone"
                   ) : (
                     "Verify email"
                   )}
@@ -234,7 +283,7 @@ export default function VerifyPage() {
                   disabled={send.isPending || cooldown > 0}
                   onClick={() => {
                     verify.reset();
-                    send.mutate();
+                    send.mutate(channel);
                   }}
                   className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-bold text-forest-800 underline decoration-forest-800/30 underline-offset-4 hover:text-forest-600 disabled:cursor-not-allowed disabled:text-ink-500 disabled:no-underline"
                 >

@@ -83,6 +83,7 @@
 }
 
 :root {
+  --font-bengali: "Noto Sans Bengali";
   --font-body-family: "Manrope", "Segoe UI", system-ui, sans-serif;
   --font-heading-family: "Manrope", "Segoe UI", system-ui, sans-serif;
   --font-display-family: "Fraunces", "Iowan Old Style", Georgia, serif;
@@ -281,3 +282,268 @@
     transform: none !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Dark mode: remap the light-first utility classes and components     */
+/* used across the public site and admin so every surface follows the  */
+/* Bangla mode uses a font with full Bengali glyph support. */
+html[lang="bn"] body {
+  font-family: "Noto Sans Bengali", "Manrope", "Segoe UI", system-ui, sans-serif;
+}
+html[lang="bn"] .font-heading,
+html[lang="bn"] .font-display {
+  font-family: "Noto Sans Bengali", "Manrope", "Segoe UI", system-ui, sans-serif;
+}
+
+/* Chart axis and value labels: bigger on small screens so they stay readable. */
+.chart-label {
+  font-size: 18px;
+}
+@media (max-width: 480px) {
+  .chart-label {
+    font-size: 24px;
+  }
+}
+
+/* .dark tokens above.                                                 */
+/* ------------------------------------------------------------------ */
+.dark {
+  color-scheme: dark;
+}
+
+/* Component classes */
+.dark .site-title {
+  color: var(--foreground);
+}
+.dark .site-copy {
+  color: var(--muted-foreground);
+}
+.dark .site-eyebrow {
+  color: #e8a187;
+}
+.dark .site-card {
+  background-color: var(--card);
+  border-color: var(--border);
+  box-shadow: 0 24px 60px -42px rgba(0, 0, 0, 0.7);
+}
+.dark .admin-surface {
+  background-color: var(--card);
+  border-color: var(--border);
+}
+.dark .site-field,
+.dark .admin-field {
+  background-color: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+.dark .site-field::placeholder,
+.dark .admin-field::placeholder {
+  color: var(--muted-foreground);
+}
+.dark .site-btn-primary {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.dark .site-btn-primary:hover {
+  background-color: var(--color-gold-300);
+}
+.dark .site-btn-gold {
+  color: var(--color-forest-950);
+}
+.dark .site-btn-ghost {
+  border-color: var(--border);
+  color: var(--foreground);
+}
+.dark .site-btn-ghost:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Backgrounds */
+.dark .bg-white,
+.dark .bg-white\/70,
+.dark .bg-white\/95 {
+  background-color: var(--card);
+}
+.dark .bg-sand-50,
+.dark .bg-sand-50\/60,
+.dark .bg-sand-50\/70,
+.dark .bg-sand-50\/80,
+.dark .bg-sand-50\/90,
+.dark .bg-sand-50\/95,
+.dark .bg-cream-50,
+.dark .bg-cream-50\/60,
+.dark .bg-cream-50\/70,
+.dark .bg-cream-50\/95 {
+  background-color: var(--background);
+}
+.dark .bg-sand-100,
+.dark .bg-cream-100,
+.dark .bg-cream-100\/60,
+.dark .bg-stone-100,
+.dark .bg-forest-50,
+.dark .bg-forest-50\/60,
+.dark .bg-forest-50\/80 {
+  background-color: var(--muted);
+}
+.dark .bg-sand-200 {
+  background-color: #223a30;
+}
+.dark .bg-cream-200\/80 {
+  background-color: var(--secondary);
+}
+.dark .bg-forest-950\/4,
+.dark .bg-forest-950\/5,
+.dark .bg-forest-950\/6,
+.dark .bg-forest-950\/8,
+.dark .bg-forest-950\/10 {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+.dark .hover\:bg-forest-950\/4:hover,
+.dark .hover\:bg-forest-950\/5:hover,
+.dark .hover\:bg-forest-950\/10:hover,
+.dark .hover\:bg-sand-50:hover,
+.dark .hover\:bg-cream-50:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+.dark .focus\:bg-cream-100:focus {
+  background-color: var(--secondary);
+}
+
+/* Text */
+.dark .text-forest-950,
+.dark .text-forest-900 {
+  color: var(--foreground);
+}
+.dark .text-forest-800,
+.dark .text-forest-700,
+.dark .text-forest-600 {
+  color: var(--color-forest-300);
+}
+.dark .text-forest-950\/70 {
+  color: color-mix(in oklab, var(--foreground) 70%, transparent);
+}
+.dark .text-forest-950\/35 {
+  color: color-mix(in oklab, var(--foreground) 35%, transparent);
+}
+.dark .text-ink-500,
+.dark .text-ink-600,
+.dark .text-ink-700,
+.dark .text-ink-900 {
+  color: var(--muted-foreground);
+}
+.dark .text-ink-700 {
+  color: #d9d5cc;
+}
+.dark .text-ink-600 {
+  color: #c8c3b8;
+}
+.dark .text-ink-500\/60 {
+  color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+}
+.dark .text-ink-500\/50,
+.dark .text-ink-500\/40,
+.dark .text-ink-500\/30 {
+  color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+}
+.dark .text-clay-600 {
+  color: #e8a187;
+}
+.dark .text-stone-700 {
+  color: #d6d3d1;
+}
+
+/* Keep dark text on gold chips/buttons */
+.dark .bg-gold-400 {
+  color: var(--color-forest-950);
+}
+.dark .bg-gold-400.text-forest-950,
+.dark .bg-gold-400 .text-forest-950,
+.dark .bg-gold-400.text-forest-800 {
+  color: var(--color-forest-950);
+}
+
+/* Borders & dividers */
+.dark .border-forest-950\/5,
+.dark .border-forest-950\/6,
+.dark .border-forest-950\/8,
+.dark .border-forest-950\/10,
+.dark .border-forest-950\/12,
+.dark .border-forest-950\/15,
+.dark .border-forest-950\/20,
+.dark .border-forest-950\/25,
+.dark .border-forest-950\/30 {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.dark .hover\:border-forest-950\/20:hover,
+.dark .hover\:border-forest-950\/25:hover,
+.dark .hover\:border-forest-950\/30:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.dark .border-forest-200,
+.dark .border-forest-300 {
+  border-color: rgba(131, 176, 150, 0.35);
+}
+.dark .border-stone-300 {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Semantic status colors */
+.dark .bg-red-50,
+.dark .bg-red-50\/90 {
+  background-color: rgba(249, 112, 102, 0.12);
+}
+.dark .bg-red-100 {
+  background-color: rgba(249, 112, 102, 0.2);
+}
+.dark .text-red-600,
+.dark .text-red-700,
+.dark .text-red-800 {
+  color: #fca5a5;
+}
+.dark .text-red-500 {
+  color: #f87171;
+}
+.dark .border-red-200,
+.dark .border-red-300 {
+  border-color: rgba(249, 112, 102, 0.35);
+}
+.dark .hover\:bg-red-50:hover {
+  background-color: rgba(249, 112, 102, 0.14);
+}
+
+.dark .bg-amber-50,
+.dark .bg-amber-50\/90 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.22);
+}
+.dark .text-amber-700,
+.dark .text-amber-800,
+.dark .text-amber-900 {
+  color: #fcd34d;
+}
+.dark .text-amber-950 {
+  color: #fcd34d;
+}
+.dark .border-amber-200,
+.dark .border-amber-300 {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+.dark .hover\:bg-amber-100:hover {
+  background-color: rgba(245, 158, 11, 0.25);
+}
+
+.dark .bg-sky-50 {
+  background-color: rgba(56, 189, 248, 0.12);
+}
+.dark .text-sky-700,
+.dark .text-sky-800,
+.dark .text-sky-900 {
+  color: #7dd3fc;
+}
+.dark .border-sky-300 {
+  border-color: rgba(56, 189, 248, 0.35);
+}
+

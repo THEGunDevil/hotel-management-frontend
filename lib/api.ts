@@ -65,6 +65,8 @@ export interface PublicSettings {
   instagram_url: string;
   currency: "BDT";
   deposit_percent: number;
+  deposit_enabled: boolean;
+  phone_verification_enabled: boolean;
 }
 // Admin settings keep policies as editable text (one rule per line).
 export interface Settings
@@ -72,6 +74,10 @@ export interface Settings
   policies: string;
   admin_name: string;
   admin_email: string;
+  sms_sender_id: string;
+  sms_sender_fallback?: boolean;
+  sms_last_error?: string;
+  sms_last_error_at?: string;
 }
 export type NewWalkInBooking = {
   user_name: string;

@@ -50,6 +50,7 @@ import { AuthApiError, fetchCurrentUser } from "@/lib/authApi";
 import { formatDateLabel } from "@/lib/helpers";
 import { useSiteSettings } from "@/lib/queries";
 import { DEFAULT_SITE_SETTINGS, formatTime12 } from "@/lib/siteSettings";
+import { useLang } from "@/lib/i18n";
 
 type FilterTab = "all" | "active" | "history";
 
@@ -102,6 +103,11 @@ function statusDetailsFor(
       accent: "border-l-red-500",
       icon: <XCircle className="size-3.5 text-red-600" />,
     },
+    "No-show": {
+      note: "This reservation was marked as a no-show.",
+      accent: "border-l-red-500",
+      icon: <XCircle className="size-3.5 text-red-600" />,
+    },
   };
 }
 
@@ -110,6 +116,7 @@ export function MyBookingsClient({
 }: {
   initialSettings?: PublicSettings;
 }) {
+  const { lang } = useLang();
   const qc = useQueryClient();
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -231,7 +238,7 @@ export function MyBookingsClient({
         description={
           user ? (
             <>
-              Reservations linked to{" "}
+                {lang === "bn" ? "এই অ্যাকাউন্টের বুকিং " : "Reservations linked to "}
               <span className="font-semibold text-white">
                 {user.user_name || "your account"}
               </span>

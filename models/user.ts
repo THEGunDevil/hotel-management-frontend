@@ -30,7 +30,8 @@ export type BookingStatus =
   | "Confirmed"
   | "Checked-in"
   | "Completed"
-  | "Cancelled";
+  | "Cancelled"
+  | "No-show";
 export type BookingSource = "website" | "walk-in" | "phone" | "whatsapp";
 export type PaymentPlan = "Pay at hotel" | "Advance deposit";
 export type PaymentKind = "Deposit" | "Payment" | "Balance" | "Extra";

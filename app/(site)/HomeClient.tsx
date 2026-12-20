@@ -89,11 +89,15 @@ export function HomeClient({
     },
     {
       q: "When is my booking confirmed?",
-      a: "If you pay an advance deposit, your booking is confirmed right away. Pay-at-hotel requests are reviewed by our staff and confirmed by phone, usually within a few minutes.",
+      a: site.deposit_enabled
+        ? "If you pay an advance deposit, your booking is confirmed right away. Pay-at-hotel requests are reviewed by our staff and confirmed by phone, usually within a few minutes."
+        : "Pay-at-hotel requests are reviewed by our staff and confirmed by phone, usually within a few minutes.",
     },
     {
       q: "How do I pay?",
-      a: "Choose an advance deposit (a share of the total) or pay the full amount at the hotel. We accept cash, cards and mobile banking at the desk.",
+      a: site.deposit_enabled
+        ? "Choose an advance deposit (a share of the total) or pay the full amount at the hotel. We accept cash, cards and mobile banking at the desk."
+        : "Pay the full amount at the hotel. We accept cash, cards and mobile banking at the desk.",
     },
     {
       q: "Where is the hotel?",

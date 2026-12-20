@@ -176,7 +176,12 @@ function Footer() {
 
         <div className="mt-10 flex flex-col justify-between gap-2 border-t border-white/10 pt-6 text-xs text-cream-100/45 sm:flex-row sm:items-center">
           <p>© 2026 {site.hotel_name}. All rights reserved.</p>
-          <p>{site.location_label} · Advance deposit or pay at the hotel</p>
+          <p>
+            {site.location_label} ·{" "}
+            {site.deposit_enabled
+              ? "Advance deposit or pay at the hotel"
+              : "Pay at the hotel"}
+          </p>
         </div>
       </div>
     </footer>

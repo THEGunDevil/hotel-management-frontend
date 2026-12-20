@@ -301,5 +301,51 @@ export const verifyPayment = (id: string) =>
 export const rejectPayment = (id: string) =>
   request<unknown>(`/payments/${id}/reject`, { method: "POST" });
 
+// ---------- Night audit ----------
+export type NightAuditNoShow = {
+  id: string;
+  booking_reference: string;
+  user_name: string;
+  phone: string;
+};
+
+export type NightAuditSummary = {
+  arrivals_scheduled: number;
+  arrivals_actual: number;
+  departures_scheduled: number;
+  departures_actual: number;
+  no_shows: number;
+  total_rooms: number;
+  occupied_rooms: number;
+  occupancy_percent: number;
+  revenue: number;
+  pending_payments: number;
+  inhouse_balance: number;
+  no_show_bookings: NightAuditNoShow[];
+};
+
+export type NightAudit = {
+  id: number;
+  business_date: string;
+  run_by?: string;
+  run_by_name?: string;
+  run_at: string;
+  no_show_count: number;
+  summary: NightAuditSummary;
+};
+
+export const runNightAudit = (date?: string) =>
+  request<NightAudit>("/admin/night-audit", {
+    method: "POST",
+    body: date ? { date } : {},
+  });
+export const getNightAudit = (date: string) =>
+  request<NightAudit>("/admin/night-audit", { params: { date } });
+export const getNightAuditHistory = (q: { page?: number; page_size?: number }) =>
+  request<{ audits: NightAudit[]; total: number; page: number; page_size: number }>(
+    "/admin/night-audit/history",
+    { params: q },
+  );
+
 // Re-exported so booking mapping stays in one place.
 export type { Booking };

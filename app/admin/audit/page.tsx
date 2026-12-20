@@ -20,6 +20,8 @@ import { fetchCurrentUser } from "@/lib/authApi";
 import { isAdmin } from "@/lib/permissions";
 import { useAuditLogs } from "@/lib/queries";
 import { formatDateLabel } from "@/lib/helpers";
+import { useAdminLang } from "@/lib/adminI18n";
+import { translateAuditSummary, translateBangla } from "@/lib/translate";
 
 const PAGE_SIZE = 15;
 
@@ -41,6 +43,7 @@ function prettyAction(action: string) {
 }
 
 export default function AuditPage() {
+  const { lang, t } = useAdminLang();
   const { data: me, isLoading: meLoading } = useQuery({
     queryKey: ["user"],
     queryFn: fetchCurrentUser,
@@ -104,7 +107,7 @@ export default function AuditPage() {
       header: "Action",
       render: (l) => (
         <span className="rounded-full bg-forest-50 px-2.5 py-1 font-mono text-[0.68rem] font-semibold text-forest-800">
-          {prettyAction(l.action)}
+          {lang === "bn" ? t(l.action) : prettyAction(l.action)}
         </span>
       ),
     },
@@ -113,7 +116,7 @@ export default function AuditPage() {
       header: "Area",
       render: (l) => (
         <span className="text-xs font-semibold text-ink-700 capitalize">
-          {l.entity_type}
+          {t(l.entity_type)}
         </span>
       ),
     },
@@ -122,7 +125,7 @@ export default function AuditPage() {
       header: "Details",
       render: (l) => (
         <div className="max-w-72">
-          <p className="text-xs text-forest-950">{l.summary}</p>
+          <p className="text-xs text-forest-950">{lang === "bn" ? translateAuditSummary(l.summary) : l.summary}</p>
           {l.entity_id && (
             <p className="truncate font-mono text-[0.62rem] text-ink-500">
               {l.entity_id}
@@ -225,7 +228,7 @@ export default function AuditPage() {
           <SelectContent>
             {ENTITY_TYPES.map((t) => (
               <SelectItem key={t.value} value={t.value}>
-                {t.label}
+                {lang === "bn" ? translateBangla(t.label) : t.label}
               </SelectItem>
             ))}
           </SelectContent>

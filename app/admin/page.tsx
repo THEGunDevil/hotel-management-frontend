@@ -9,8 +9,10 @@ import {
   BedDouble,
   CalendarPlus,
   Clock,
+  Globe,
   LogIn,
   LogOut,
+  PieChart,
   RefreshCw,
   TrendingUp,
   Wallet,
@@ -19,9 +21,13 @@ import { Button } from "@/components/ui/button";
 import { AdminPageHeader } from "@/components/AdminPageHeader";
 import { PageState } from "@/components/Shell";
 import { RecentActivity } from "@/components/dashboard/RecentActivity";
+import { BarChart } from "@/components/charts/BarChart";
+import { DonutChart } from "@/components/charts/DonutChart";
+import { ChartPanel } from "@/components/charts/ChartPanel";
 import { StatusBadge } from "@/components/StatusBadge";
 import { bdt } from "@/lib/api";
 import { useActivities, useBookings, useDashboard } from "@/lib/queries";
+import { useAdminLang } from "@/lib/adminI18n";
 
 function iso(d: Date) {
   return d.toLocaleDateString("en-CA");
@@ -31,6 +37,7 @@ export default function Dashboard() {
   const dash = useDashboard();
   const bookings = useBookings();
   const activities = useActivities();
+  const { t, lang } = useAdminLang();
 
   const [today, setToday] = useState("");
   const [heading, setHeading] = useState("");
@@ -38,14 +45,14 @@ export default function Dashboard() {
     const now = new Date();
     setToday(iso(now));
     setHeading(
-      new Intl.DateTimeFormat("en-GB", {
+      new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", {
         weekday: "long",
         day: "numeric",
         month: "long",
         year: "numeric",
       }).format(now),
     );
-  }, []);
+  }, [lang]);
 
   const stats = dash.data;
 
@@ -81,19 +88,48 @@ export default function Dashboard() {
     day,
     amount: rawChart.find((c) => c.day === day)?.amount ?? 0,
   }));
-  const maxRevenue = Math.max(1, ...chart.map((c) => c.amount));
+
+  const allBookings = bookings.data ?? [];
+  const statusColors: Record<string, string> = {
+    Pending: "text-amber-500",
+    Confirmed: "text-forest-600",
+    "Checked-in": "text-sky-500",
+    Completed: "text-emerald-500",
+    Cancelled: "text-stone-400",
+    "No-show": "text-clay-600",
+  };
+  const statusChart = Object.keys(statusColors).map((status) => ({
+    label: status,
+    value: allBookings.filter((b) => b.status === status).length,
+    colorClass: statusColors[status],
+  }));
+  const sourceColors: Record<string, string> = {
+    Website: "text-forest-600",
+    "Walk-in": "text-gold-400",
+    Phone: "text-sky-500",
+    WhatsApp: "text-clay-600",
+  };
+  const sourceChart = Object.keys(sourceColors).map((label) => ({
+    label,
+    value: allBookings.filter((b) => {
+      const source = (b.source ?? "website").toLowerCase();
+      if (label === "Walk-in") return source === "walk-in";
+      return source === label.toLowerCase();
+    }).length,
+    colorClass: sourceColors[label],
+  }));
 
   return (
     <div className="admin-page">
       <AdminPageHeader
         eyebrow="Overview"
         title="Today at the hotel"
-        description={heading || "Daily operations at a glance"}
+        description={heading || t("Daily operations at a glance")}
         actions={
           <>
             <Link href="/admin/bookings" className="site-btn-primary h-10 px-4">
               <CalendarPlus className="size-4" />
-              New booking
+              {t("New booking")}
             </Link>
             <Button
               type="button"
@@ -105,7 +141,7 @@ export default function Dashboard() {
               <RefreshCw
                 className={`size-4 ${refreshing ? "animate-spin motion-reduce:animate-none" : ""}`}
               />
-              Refresh
+              {t("Refresh")}
             </Button>
           </>
         }
@@ -128,7 +164,7 @@ export default function Dashboard() {
                 <div className="relative space-y-4">
                   <p className="flex items-center gap-2 text-xs font-bold tracking-[0.16em] text-gold-300 uppercase">
                     <BedDouble className="size-4" />
-                    Occupancy tonight
+                    {t("Occupancy tonight")}
                   </p>
                   <p className="font-display text-5xl font-semibold tracking-tight text-white">
                     {stats.occupancy_percent}%
@@ -147,12 +183,30 @@ export default function Dashboard() {
                     />
                   </div>
                   <p className="text-sm text-cream-100/70">
-                    <b className="font-semibold text-white">{stats.occupied_rooms}</b> of{" "}
-                    {stats.total_rooms} rooms occupied ·{" "}
-                    <b className="font-semibold text-white">
-                      {Math.max(0, stats.total_rooms - stats.occupied_rooms)}
-                    </b>{" "}
-                    free
+                    {lang === "bn" ? (
+                      <>
+                        {stats.total_rooms}টির মধ্যে{" "}
+                        <b className="font-semibold text-white">
+                          {stats.occupied_rooms}
+                        </b>{" "}
+                        টি রুম দখলে ·{" "}
+                        <b className="font-semibold text-white">
+                          {Math.max(0, stats.total_rooms - stats.occupied_rooms)}
+                        </b>{" "}
+                        টি খালি
+                      </>
+                    ) : (
+                      <>
+                        <b className="font-semibold text-white">
+                          {stats.occupied_rooms}
+                        </b>{" "}
+                        of {stats.total_rooms} rooms occupied ·{" "}
+                        <b className="font-semibold text-white">
+                          {Math.max(0, stats.total_rooms - stats.occupied_rooms)}
+                        </b>{" "}
+                        free
+                      </>
+                    )}
                   </p>
                 </div>
               </section>
@@ -160,19 +214,19 @@ export default function Dashboard() {
               <div className="grid gap-4 sm:grid-cols-3 lg:col-span-2">
                 {[
                   {
-                    label: "Arriving today",
+                    label: t("Arriving today"),
                     value: stats.arrivals_today,
                     icon: LogIn,
                     href: "/admin/check-in-out",
                   },
                   {
-                    label: "Leaving today",
+                    label: t("Leaving today"),
                     value: stats.departures_today,
                     icon: LogOut,
                     href: "/admin/check-in-out",
                   },
                   {
-                    label: "Revenue today",
+                    label: t("Revenue today"),
                     value: bdt(stats.revenue_today),
                     icon: TrendingUp,
                     href: "/admin/reports",
@@ -206,25 +260,25 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {[
                 {
-                  label: "Pending requests",
+                  label: t("Pending requests"),
                   value: stats.pending_requests,
                   icon: Clock,
                   href: "/admin/bookings",
                 },
                 {
-                  label: "Payments to verify",
+                  label: t("Payments to verify"),
                   value: stats.pending_payments,
                   icon: Wallet,
                   href: "/admin/payments",
                 },
                 {
-                  label: "Revenue · 7 days",
+                  label: t("Revenue · 7 days"),
                   value: bdt(stats.revenue_week),
                   icon: TrendingUp,
                   href: "/admin/reports",
                 },
                 {
-                  label: "Revenue · this month",
+                  label: t("Revenue · this month"),
                   value: bdt(stats.revenue_month),
                   icon: BarChart3,
                   href: "/admin/reports",
@@ -259,61 +313,47 @@ export default function Dashboard() {
                       <span className="grid size-8 place-items-center rounded-lg bg-forest-50 text-forest-700">
                         <BarChart3 className="size-4" />
                       </span>
-                      Revenue (last 7 days)
+                      {t("Revenue (last 7 days)")}
                     </h2>
                     <Link
                       href="/admin/reports"
                       className="inline-flex items-center gap-1 text-xs font-bold text-forest-800 hover:text-forest-600"
                     >
-                      Reports
+                      {t("Reports")}
                       <ArrowRight className="size-3.5" />
                     </Link>
                   </div>
-                  <div className="flex h-44 items-end gap-2 px-5 py-4">
-                    {chart.length === 0 ? (
-                      <p className="m-auto text-sm text-ink-500">
-                        No verified payments in the last 7 days.
-                      </p>
-                    ) : (
-                      chart.map((c) => (
-                        <div
-                          key={c.day}
-                          className="flex min-w-0 flex-1 flex-col items-center gap-1.5"
-                          title={`${c.day}: ${bdt(c.amount)}`}
-                        >
-                          <span className="text-[0.6rem] font-semibold text-ink-500">
-                            {c.amount > 0 ? bdt(c.amount) : ""}
-                          </span>
-                          <div
-                            className="w-full max-w-10 rounded-t-md bg-forest-600/80 transition-[height] duration-500"
-                            style={{
-                              height: `${Math.max(4, Math.round((c.amount / maxRevenue) * 110))}px`,
-                            }}
-                          />
-                          <span className="text-[0.6rem] font-semibold text-ink-500">
-                            {c.day.slice(5)}
-                          </span>
-                        </div>
-                      ))
-                    )}
+                  <div className="px-5 py-4">
+                    <BarChart
+                      ariaLabel={t("Revenue (last 7 days)")}
+                      data={chart.map((c) => ({
+                        label: new Date(`${c.day}T00:00:00`).toLocaleDateString(
+                          "en-GB",
+                          { day: "numeric", month: "short" },
+                        ),
+                        value: c.amount,
+                      }))}
+                      formatValue={bdt}
+                      emptyLabel={t("No verified payments in the last 7 days.")}
+                    />
                   </div>
                 </section>
 
                 <StayList
-                  title="Arriving today"
+                  title={t("Arriving today")}
                   icon={LogIn}
                   items={view.arrivals}
-                  empty="No arrivals are expected today."
+                  empty={t("No arrivals are expected today.")}
                   href="/admin/check-in-out"
-                  hrefLabel="Check guests in"
+                  hrefLabel={t("Check guests in")}
                 />
                 <StayList
-                  title="Leaving today"
+                  title={t("Leaving today")}
                   icon={LogOut}
                   items={view.departures}
-                  empty="No departures are due today."
+                  empty={t("No departures are due today.")}
                   href="/admin/check-in-out"
-                  hrefLabel="Check guests out"
+                  hrefLabel={t("Check guests out")}
                 />
               </div>
 
@@ -323,6 +363,46 @@ export default function Dashboard() {
                   loading={activities.isLoading}
                 />
               </div>
+            </div>
+
+            {/* Data visualisation */}
+            <div className="grid gap-4 lg:grid-cols-2">
+              <ChartPanel
+                title={t("Bookings by status")}
+                description={t("Every reservation grouped by its current stage.")}
+                icon={PieChart}
+              >
+                <DonutChart
+                  ariaLabel={t("Bookings by status")}
+                  data={statusChart}
+                  centerValue={String(allBookings.length)}
+                  centerLabel={t("bookings")}
+                  formatValue={(n) =>
+                    lang === "bn"
+                      ? `${n}টি বুকিং`
+                      : `${n} booking${n === 1 ? "" : "s"}`
+                  }
+                  emptyLabel={t("No bookings yet.")}
+                />
+              </ChartPanel>
+              <ChartPanel
+                title={t("Booking sources")}
+                description={t("Where reservations come from.")}
+                icon={Globe}
+              >
+                <DonutChart
+                  ariaLabel={t("Booking sources")}
+                  data={sourceChart}
+                  centerValue={String(allBookings.length)}
+                  centerLabel={t("bookings")}
+                  formatValue={(n) =>
+                    lang === "bn"
+                      ? `${n}টি বুকিং`
+                      : `${n} booking${n === 1 ? "" : "s"}`
+                  }
+                  emptyLabel={t("No bookings yet.")}
+                />
+              </ChartPanel>
             </div>
           </>
         )}
@@ -355,6 +435,7 @@ function StayList({
   href: string;
   hrefLabel: string;
 }) {
+  const { lang } = useAdminLang();
   return (
     <section className="admin-surface overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-forest-950/8 px-5 py-4">
@@ -405,7 +486,9 @@ function StayList({
       )}
       {items.length > 6 && (
         <p className="border-t border-forest-950/6 px-5 py-2.5 text-xs text-ink-500">
-          and {items.length - 6} more
+          {lang === "bn"
+            ? `আরও ${items.length - 6}টি`
+            : `and ${items.length - 6} more`}
         </p>
       )}
     </section>

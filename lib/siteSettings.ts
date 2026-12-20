@@ -27,6 +27,8 @@ export const DEFAULT_SITE_SETTINGS: PublicSettings = {
   instagram_url: "",
   currency: "BDT",
   deposit_percent: 30,
+  deposit_enabled: true,
+  phone_verification_enabled: false,
 };
 
 /** "12:00" -> "12:00 pm", "11:00" -> "11:00 am". Falls back to the input. */

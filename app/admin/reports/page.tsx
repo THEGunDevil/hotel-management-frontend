@@ -11,7 +11,9 @@ import {
 } from "lucide-react";
 import { AdminPageHeader } from "@/components/AdminPageHeader";
 import { PageState } from "@/components/Shell";
-import { StatusBadge } from "@/components/StatusBadge";
+import { BarChart } from "@/components/charts/BarChart";
+import { DonutChart } from "@/components/charts/DonutChart";
+import { LineChart } from "@/components/charts/LineChart";
 import {
   bdt,
   dueOf,
@@ -20,34 +22,6 @@ import {
   getRooms,
   today,
 } from "@/lib/api";
-
-function BarRow({
-  label,
-  value,
-  max,
-}: {
-  label: string;
-  value: number;
-  max: number;
-}) {
-  const width = max ? Math.max(2, Math.round((value / max) * 100)) : 0;
-  return (
-    <div className="grid grid-cols-[5.5rem_1fr_auto] items-center gap-3 text-sm sm:grid-cols-[7rem_1fr_6rem]">
-      <span className="truncate text-xs font-semibold text-ink-500">
-        {label}
-      </span>
-      <div className="h-2.5 overflow-hidden rounded-full bg-sand-100">
-        <div
-          className="h-full rounded-full bg-forest-600 transition-[width] duration-500"
-          style={{ width: `${width}%` }}
-        />
-      </div>
-      <span className="text-right text-xs font-semibold text-forest-950">
-        {bdt(value)}
-      </span>
-    </div>
-  );
-}
 
 function Panel({
   title,
@@ -128,12 +102,21 @@ export default function Reports() {
     "Checked-in",
     "Completed",
     "Cancelled",
+    "No-show",
   ];
+  const statusColors: Record<string, string> = {
+    Pending: "text-amber-500",
+    Confirmed: "text-forest-600",
+    "Checked-in": "text-sky-500",
+    Completed: "text-emerald-500",
+    Cancelled: "text-stone-400",
+    "No-show": "text-clay-600",
+  };
   const statusCounts = statuses.map((s) => ({
-    status: s,
-    count: b.filter((x) => x.status === s).length,
+    label: s,
+    value: b.filter((x) => x.status === s).length,
+    colorClass: statusColors[s] ?? "text-forest-500",
   }));
-  const maxStatus = Math.max(1, ...statusCounts.map((s) => s.count));
 
   const collected = p.reduce((s, x) => s + x.amount, 0);
   const deposits = p
@@ -144,17 +127,48 @@ export default function Reports() {
     .reduce((s, x) => s + x.amount, 0);
   const owed =
     b
-      .filter((x) => x.status !== "Cancelled")
+      .filter((x) => x.status !== "Cancelled" && x.status !== "No-show")
       .reduce((s, x) => s + dueOf(x), 0) - collected;
-  const methods = ["Cash", "Card", "Mobile Banking"].map((m) => ({
-    label: m,
-    value: p
-      .filter((x) => x.method === m)
-      .reduce((s, x) => s + x.amount, 0),
-  }));
-  const maxMethod = Math.max(1, ...methods.map((m) => m.value));
-  const maxDaily = Math.max(1, ...daily.map((x) => x.value));
-  const maxMonthly = Math.max(1, ...monthly.map((x) => x.value));
+  const methodColors: Record<string, string> = {
+    Cash: "text-forest-600",
+    Card: "text-sky-500",
+    "Mobile Banking": "text-clay-600",
+    bKash: "text-gold-400",
+    Nagad: "text-amber-500",
+    Bank: "text-emerald-500",
+  };
+  const methodTotals = new Map<string, number>();
+  for (const x of p) {
+    methodTotals.set(x.method, (methodTotals.get(x.method) ?? 0) + x.amount);
+  }
+  const methods = [...methodTotals.entries()]
+    .map(([label, value]) => ({
+      label,
+      value,
+      colorClass: methodColors[label] ?? "text-forest-500",
+    }))
+    .filter((m) => m.value > 0)
+    .sort((a, b) => b.value - a.value);
+  const occupancyData = [
+    { label: "Occupied", value: occupied, colorClass: "text-forest-600" },
+    {
+      label: "Available",
+      value: r.filter((x) => x.status === "Available").length,
+      colorClass: "text-gold-400",
+    },
+    {
+      label: "Cleaning",
+      value: r.filter((x) => x.status === "Cleaning").length,
+      colorClass: "text-sky-500",
+    },
+    {
+      label: "Maintenance / out",
+      value: r.filter(
+        (x) => x.status === "Maintenance" || x.status === "Out of service",
+      ).length,
+      colorClass: "text-red-500",
+    },
+  ];
 
   return (
     <div className="admin-page">
@@ -212,22 +226,18 @@ export default function Reports() {
           ))}
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid gap-5 xl:grid-cols-2">
           <Panel
             title="Revenue: last 7 days"
             description="Payments received each day, newest on the right."
             icon={BarChart3}
           >
-            <div className="space-y-3.5">
-              {daily.map((d) => (
-                <BarRow
-                  key={d.key}
-                  label={d.label}
-                  value={d.value}
-                  max={maxDaily}
-                />
-              ))}
-            </div>
+            <LineChart
+              ariaLabel="Revenue for the last 7 days"
+              data={daily.map((d) => ({ label: d.label, value: d.value }))}
+              formatValue={bdt}
+              emptyLabel="No payments have been recorded yet."
+            />
           </Panel>
 
           <Panel
@@ -235,22 +245,15 @@ export default function Reports() {
             description="Total payments received in each month."
             icon={PieChart}
           >
-            {monthly.length === 0 ? (
-              <p className="py-6 text-center text-sm text-ink-500">
-                No payments have been recorded yet.
-              </p>
-            ) : (
-              <div className="space-y-3.5">
-                {monthly.slice(0, 6).map((m) => (
-                  <BarRow
-                    key={m.key}
-                    label={m.label}
-                    value={m.value}
-                    max={maxMonthly}
-                  />
-                ))}
-              </div>
-            )}
+            <BarChart
+              ariaLabel="Revenue by month"
+              data={monthly
+                .slice(0, 6)
+                .reverse()
+                .map((m) => ({ label: m.label, value: m.value }))}
+              formatValue={bdt}
+              emptyLabel="No payments have been recorded yet."
+            />
           </Panel>
 
           <Panel
@@ -258,44 +261,14 @@ export default function Reports() {
             description="Based on rooms marked as Occupied."
             icon={BedDouble}
           >
-            <div className="flex items-end gap-4">
-              <p className="font-display text-5xl font-semibold tracking-tight text-forest-950">
-                {rate}%
-              </p>
-              <p className="pb-2 text-sm text-ink-500">
-                <b className="font-semibold text-forest-950">{occupied}</b> of{" "}
-                {r.length} rooms are occupied.
-              </p>
-            </div>
-            <div
-              role="progressbar"
-              aria-label="Occupancy"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={rate}
-              className="mt-4 h-2.5 overflow-hidden rounded-full bg-sand-100"
-            >
-              <div
-                className="h-full rounded-full bg-forest-600"
-                style={{ width: `${rate}%` }}
-              />
-            </div>
-            <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-              {[
-                ["Available", r.filter((x) => x.status === "Available").length],
-                ["Occupied", occupied],
-                ["Maintenance", r.filter((x) => x.status === "Maintenance").length],
-              ].map(([label, count]) => (
-                <div key={label} className="rounded-xl bg-sand-50/80 px-2 py-2.5">
-                  <p className="font-display text-xl font-semibold text-forest-950">
-                    {count}
-                  </p>
-                  <p className="text-[0.68rem] font-semibold text-ink-500">
-                    {label}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <DonutChart
+              ariaLabel="Room occupancy"
+              data={occupancyData}
+              centerValue={`${rate}%`}
+              centerLabel="occupied"
+              formatValue={(n) => `${n} room${n === 1 ? "" : "s"}`}
+              emptyLabel="No rooms have been added yet."
+            />
           </Panel>
 
           <Panel
@@ -303,25 +276,14 @@ export default function Reports() {
             description="All reservations grouped by their current stage."
             icon={CalendarCheck}
           >
-            <div className="space-y-3.5">
-              {statusCounts.map(({ status, count }) => (
-                <div
-                  key={status}
-                  className="grid grid-cols-[8.5rem_1fr_2rem] items-center gap-3"
-                >
-                  <StatusBadge status={status} />
-                  <div className="h-2.5 overflow-hidden rounded-full bg-sand-100">
-                    <div
-                      className="h-full rounded-full bg-forest-500/80"
-                      style={{ width: `${Math.round((count / maxStatus) * 100)}%` }}
-                    />
-                  </div>
-                  <span className="text-right text-sm font-bold text-forest-950">
-                    {count}
-                  </span>
-                </div>
-              ))}
-            </div>
+            <DonutChart
+              ariaLabel="Bookings by status"
+              data={statusCounts}
+              centerValue={String(b.length)}
+              centerLabel="bookings"
+              formatValue={(n) => `${n} booking${n === 1 ? "" : "s"}`}
+              emptyLabel="No bookings yet."
+            />
           </Panel>
 
           <Panel
@@ -356,31 +318,13 @@ export default function Reports() {
                 </div>
               </div>
 
-              <div className="space-y-3.5">
-                {methods.map((m) => (
-                  <div
-                    key={m.label}
-                    className="grid grid-cols-[7rem_1fr_6rem] items-center gap-3"
-                  >
-                    <span className="text-xs font-semibold text-ink-500">
-                      {m.label}
-                    </span>
-                    <div className="h-2.5 overflow-hidden rounded-full bg-sand-100">
-                      <div
-                        className="h-full rounded-full bg-gold-400"
-                        style={{
-                          width: `${
-                            m.value ? Math.max(2, Math.round((m.value / maxMethod) * 100)) : 0
-                          }%`,
-                        }}
-                      />
-                    </div>
-                    <span className="text-right text-xs font-semibold text-forest-950">
-                      {bdt(m.value)}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <DonutChart
+                ariaLabel="Payments by method"
+                data={methods}
+                formatValue={bdt}
+                centerLabel="received"
+                emptyLabel="No payments have been recorded yet."
+              />
             </div>
           </Panel>
         </div>

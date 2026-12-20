@@ -5,7 +5,9 @@ import { Booking, Room, bdt, today } from "@/lib/api";
 // Works out the 7 numbers and shows them as cards.
 export function StatsGrid({ rooms, bookings }: { rooms: Room[]; bookings: Booking[] }) {
   const t = today();
-  const notCancelled = bookings.filter((b) => b.status !== "Cancelled");
+  const notCancelled = bookings.filter(
+    (b) => b.status !== "Cancelled" && b.status !== "No-show",
+  );
   const stats = [
     { label: "Total rooms", value: rooms.length, icon: BedDouble },
     { label: "Available rooms", value: rooms.filter((r) => r.status === "Available").length, icon: DoorOpen },

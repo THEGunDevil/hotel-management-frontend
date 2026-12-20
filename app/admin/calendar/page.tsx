@@ -42,6 +42,7 @@ const STATUS_COLORS: Record<string, string> = {
   "Checked-in": "border-sky-300 bg-sky-50 text-sky-900",
   Completed: "border-stone-300 bg-stone-100 text-stone-700",
   Cancelled: "border-red-200 bg-red-50 text-red-700 line-through",
+  "No-show": "border-red-200 bg-red-50 text-red-700 line-through",
 };
 
 export default function CalendarPage() {

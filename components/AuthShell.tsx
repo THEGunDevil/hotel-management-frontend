@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, CheckCircle2, Sparkles } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useSiteSettings } from "@/lib/queries";
 
 const AUTH_IMAGE =
@@ -81,14 +82,15 @@ export function AuthShell({
 
           {/* Form side */}
           <div className="mx-auto flex w-full max-w-lg flex-col justify-center">
-            <div className="mb-4 lg:hidden">
+            <div className="mb-4 flex items-center justify-between">
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-800 hover:text-forest-600"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-800 hover:text-forest-600 lg:invisible"
               >
                 <ArrowLeft className="size-4" />
                 Back to rooms
               </Link>
+              <ThemeToggle />
             </div>
             {children}
           </div>

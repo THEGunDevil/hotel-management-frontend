@@ -8,6 +8,7 @@ import {
   Building2,
   CalendarDays,
   CheckCircle2,
+  CreditCard,
   LockKeyhole,
   Mail,
   Phone,
@@ -55,8 +56,7 @@ export function ReserveDialog({
 }) {
   const qc = useQueryClient();
   const site = useSiteSettings();
-  // Advance-deposit checkout is not enabled on the public site yet.
-  const [plan] = useState<PaymentPlan>("Pay at hotel");
+  const [plan, setPlan] = useState<PaymentPlan>("Pay at hotel");
   const [err, setErr] = useState<Record<string, string>>({});
   const [website, setWebsite] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
@@ -106,8 +106,12 @@ export function ReserveDialog({
   const stayNights = Math.max(1, nights(check_in, check_out));
   const total = stayNights * room.price;
   const percent = site.deposit_percent;
+  const depositEnabled = site.deposit_enabled;
+  const activePlan: PaymentPlan = depositEnabled
+    ? plan
+    : "Pay at hotel";
   const advance = calculateDepositAmount(total, percent);
-  const deposit = plan === "Advance deposit" ? advance : 0;
+  const deposit = activePlan === "Advance deposit" ? advance : 0;
 
   const refreshLists = () => {
     ["bookings", "activities", "payments", "available-rooms", "rooms"].forEach(
@@ -123,8 +127,8 @@ export function ReserveDialog({
         room_id: room.id,
         check_in,
         check_out,
-        payment_plan: plan,
-        deposit_method: plan === "Advance deposit" ? "Cash" : undefined,
+        payment_plan: activePlan,
+        deposit_method: activePlan === "Advance deposit" ? "Cash" : undefined,
         website,
         turnstile_token: turnstileToken || undefined,
       }),
@@ -136,7 +140,12 @@ export function ReserveDialog({
         setOtpErr("");
         setOtpMsg("");
       } else {
-        setReceipt({ plan, deposit, booking: created });
+        setReceipt({
+          plan: activePlan,
+          deposit,
+          method: activePlan === "Advance deposit" ? "Cash" : undefined,
+          booking: created,
+        });
       }
     },
     onError: (e: Error) => setErr({ form: e.message }),
@@ -150,7 +159,12 @@ export function ReserveDialog({
     onSuccess: (booking) => {
       refreshLists();
       setPending(null);
-      setReceipt({ plan, deposit, booking });
+      setReceipt({
+        plan: activePlan,
+        deposit,
+        method: activePlan === "Advance deposit" ? "Cash" : undefined,
+        booking,
+      });
     },
     onError: (e: Error) => setOtpErr(e.message),
   });
@@ -174,7 +188,7 @@ export function ReserveDialog({
       e.phone = "Enter a valid phone number, like 01712-345678.";
     if (f.email && !/^\S+@\S+\.\S+$/.test(f.email.trim()))
       e.email = "Enter a valid email, or leave it empty.";
-    if (plan === "Advance deposit" && advance <= 0)
+    if (activePlan === "Advance deposit" && advance <= 0)
       e.form = "Advance deposit is not available right now. Choose pay at hotel.";
     setErr(e);
     if (!Object.keys(e).length) book.mutate();
@@ -422,17 +436,53 @@ export function ReserveDialog({
               <Label className="text-xs font-semibold tracking-wider text-ink-700 uppercase">
                 How would you like to pay?
               </Label>
-              <div className="flex items-start gap-3 rounded-xl border border-forest-600/30 bg-forest-50/60 p-3.5 ring-2 ring-forest-600/10">
-                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-forest-700 shadow-xs">
-                  <Building2 className="size-4" />
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-forest-950">Pay at hotel</p>
-                  <p className="mt-0.5 text-xs leading-5 text-ink-500">
-                    No payment now. Pay {bdt(total)} at the front desk when you
-                    arrive. The desk will call to confirm your request.
-                  </p>
-                </div>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <button
+                  type="button"
+                  aria-pressed={activePlan === "Pay at hotel"}
+                  onClick={() => setPlan("Pay at hotel")}
+                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-left transition-colors ${
+                    activePlan === "Pay at hotel"
+                      ? "border-forest-600/30 bg-forest-50/60 ring-2 ring-forest-600/10"
+                      : "border-forest-950/10 bg-white hover:border-forest-950/20"
+                  }`}
+                >
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-forest-700 shadow-xs">
+                    <Building2 className="size-4" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-forest-950">Pay at hotel</p>
+                    <p className="mt-0.5 text-xs leading-5 text-ink-500">
+                      No payment now. Pay {bdt(total)} at the front desk when you
+                      arrive. The desk will call to confirm your request.
+                    </p>
+                  </div>
+                </button>
+                {depositEnabled && (
+                  <button
+                    type="button"
+                    aria-pressed={activePlan === "Advance deposit"}
+                    onClick={() => setPlan("Advance deposit")}
+                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-left transition-colors ${
+                      activePlan === "Advance deposit"
+                        ? "border-forest-600/30 bg-forest-50/60 ring-2 ring-forest-600/10"
+                        : "border-forest-950/10 bg-white hover:border-forest-950/20"
+                    }`}
+                  >
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-forest-700 shadow-xs">
+                      <CreditCard className="size-4" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold text-forest-950">
+                        Advance deposit ({percent}%)
+                      </p>
+                      <p className="mt-0.5 text-xs leading-5 text-ink-500">
+                        Pay {bdt(advance)} now to confirm right away. Pay the
+                        rest at the hotel.
+                      </p>
+                    </div>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -443,7 +493,7 @@ export function ReserveDialog({
                 </span>
                 <b className="text-forest-950">{bdt(total)}</b>
               </div>
-              {plan === "Advance deposit" ? (
+              {activePlan === "Advance deposit" ? (
                 <>
                   <div className="flex justify-between text-forest-700">
                     <span>Pay now (advance deposit)</span>

@@ -4,8 +4,10 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
+  BarChart3,
   CheckCircle2,
   FileText,
+  PieChart,
   Plus,
   Receipt,
   Search,
@@ -33,6 +35,9 @@ import { AdminPageHeader } from "@/components/AdminPageHeader";
 import { Pagination } from "@/components/Pagination";
 import { PageState } from "@/components/Shell";
 import { StatusBadge } from "@/components/StatusBadge";
+import { BarChart } from "@/components/charts/BarChart";
+import { DonutChart } from "@/components/charts/DonutChart";
+import { ChartPanel } from "@/components/charts/ChartPanel";
 import { PaymentDialog } from "@/components/payments/PaymentDialog";
 import { Invoice } from "@/components/Invoice";
 import {
@@ -44,6 +49,7 @@ import {
   getRooms,
   isCountedPayment,
   payStatus,
+  today,
 } from "@/lib/api";
 import { fetchCurrentUser } from "@/lib/authApi";
 import { isAdmin } from "@/lib/permissions";
@@ -77,7 +83,7 @@ export default function Payments() {
     bookings.data?.find((b) => b.id === id)?.guest ?? "Unknown guest";
 
   const allRows = (bookings.data ?? [])
-    .filter((b) => b.status !== "Cancelled")
+    .filter((b) => b.status !== "Cancelled" && b.status !== "No-show")
     .map((b) => {
       const due = dueOf(b);
       const paid = countedPays
@@ -121,6 +127,45 @@ export default function Payments() {
     0,
   );
   const paidCount = allRows.filter((r) => r.status === "Paid").length;
+
+  const t = today();
+  const last7 = Array.from({ length: 7 }, (_, i) =>
+    new Date(+new Date(t) - i * 864e5).toISOString().slice(0, 10),
+  ).reverse();
+  const dailyCollected = last7.map((d) => ({
+    label: new Date(`${d}T00:00:00`).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+    }),
+    value: countedPays
+      .filter((p) => String(p.date).slice(0, 10) === d)
+      .reduce((s, p) => s + p.amount, 0),
+  }));
+  const methodColors: Record<string, string> = {
+    Cash: "text-forest-600",
+    Card: "text-sky-500",
+    "Mobile Banking": "text-clay-600",
+    bKash: "text-gold-400",
+    Nagad: "text-amber-500",
+    Bank: "text-emerald-500",
+  };
+  const methodTotals = new Map<string, number>();
+  for (const p of countedPays) {
+    methodTotals.set(p.method, (methodTotals.get(p.method) ?? 0) + p.amount);
+  }
+  const methodChart = [...methodTotals.entries()]
+    .map(([label, value]) => ({
+      label,
+      value,
+      colorClass: methodColors[label] ?? "text-forest-500",
+    }))
+    .filter((m) => m.value > 0)
+    .sort((a, b) => b.value - a.value);
+  const balanceChart = [
+    { label: "Collected", value: collected, colorClass: "text-forest-600" },
+    { label: "Outstanding", value: outstanding, colorClass: "text-amber-500" },
+  ];
+
   const history = [...pays].sort((a, b) =>
     String(b.date).localeCompare(String(a.date)),
   );
@@ -187,6 +232,49 @@ export default function Payments() {
         loading={bookings.isLoading || payments.isLoading || rooms.isLoading}
         error={bookings.error || payments.error || rooms.error}
       >
+        {/* Visual summaries */}
+        <div className="grid gap-5 lg:grid-cols-2">
+          <ChartPanel
+            title="Collections: last 7 days"
+            description="Verified payments received each day."
+            icon={BarChart3}
+            className="lg:col-span-2"
+          >
+            <BarChart
+              ariaLabel="Collections for the last 7 days"
+              data={dailyCollected}
+              formatValue={bdt}
+              emptyLabel="No verified payments in the last 7 days."
+            />
+          </ChartPanel>
+          <ChartPanel
+            title="Paid vs outstanding"
+            description="Money collected compared with what is still due."
+            icon={PieChart}
+          >
+            <DonutChart
+              ariaLabel="Paid versus outstanding balance"
+              data={balanceChart}
+              formatValue={bdt}
+              centerLabel="total due"
+              emptyLabel="No bookings to show yet."
+            />
+          </ChartPanel>
+          <ChartPanel
+            title="Collected by method"
+            description="How guests have paid."
+            icon={Wallet}
+          >
+            <DonutChart
+              ariaLabel="Collected payments by method"
+              data={methodChart}
+              formatValue={bdt}
+              centerLabel="collected"
+              emptyLabel="No verified payments yet."
+            />
+          </ChartPanel>
+        </div>
+
         {/* Bookings & balances */}
         <section className="space-y-4">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -342,7 +430,7 @@ export default function Payments() {
               </div>
 
               {/* Mobile / tablet cards */}
-              <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
+              <div className="grid gap-3 lg:hidden">
                 {pagedRows.map(({ b, due, paid, balance, status }) => (
                   <article key={b.id} className="admin-surface p-4">
                     <div className="flex items-start justify-between gap-3">
