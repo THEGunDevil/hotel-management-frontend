@@ -42,7 +42,7 @@ function Header() {
 
   useEffect(() => setMenuOpen(false), [pathname]); // eslint-disable-line react-hooks/set-state-in-effect
 
-  const { data: user, isLoading: isUserLoading } = useQuery({
+  const { data: user } = useQuery({
     queryKey: ["user"],
     queryFn: fetchCurrentUser,
     staleTime: 5 * 60 * 1000,
@@ -152,9 +152,7 @@ function Header() {
           <div className="flex items-center gap-2">
             <LanguageToggle />
             <ThemeToggle />
-            {isUserLoading ? (
-              <div className="hidden h-9 w-28 animate-pulse rounded-lg bg-forest-950/8 sm:block" />
-            ) : user ? (
+            {user ? (
               <div className="hidden items-center gap-2 sm:flex">
                 {isStaff && (
                   <Link
