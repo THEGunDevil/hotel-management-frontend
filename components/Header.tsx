@@ -15,8 +15,6 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-
-import { Button } from "./ui/button";
 import ConfirmDialog from "./ConfirmDialog";
 import { ThemeToggle } from "./ThemeToggle";
 import { LanguageToggle } from "./LanguageToggle";
@@ -92,7 +90,7 @@ function Header() {
       </div>
 
       <header className="sticky top-0 z-40 border-b border-forest-950/8 bg-cream-50/95 text-forest-950 backdrop-blur-md">
-        <div className="site-container flex h-16 items-center justify-between gap-4 sm:h-[4.5rem]">
+        <div className="site-container flex h-16 items-center justify-between gap-4 sm:h-18">
           <Link
             href="/"
             className="group flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-600"
@@ -140,7 +138,7 @@ function Header() {
                   {label}
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-x-3.5 -bottom-[3px] h-0.5 rounded-full bg-clay-500 transition-opacity ${
+                    className={`absolute inset-x-3.5 -bottom-0.75 h-0.5 rounded-full bg-clay-500 transition-opacity ${
                       active ? "opacity-100" : "opacity-0"
                     }`}
                   />
@@ -170,7 +168,9 @@ function Header() {
                   <span className="grid size-5 place-items-center rounded-full bg-forest-800 text-[0.6rem] font-bold text-cream-50">
                     {(user.user_name || "G").trim().charAt(0).toUpperCase()}
                   </span>
-                  <span className="truncate">{user.user_name || "My account"}</span>
+                  <span className="truncate">
+                    {user.user_name || "My account"}
+                  </span>
                 </Link>
                 <button
                   type="button"
@@ -193,7 +193,10 @@ function Header() {
                 >
                   Sign in
                 </Link>
-                <Link href="/auth/register" className="site-btn-primary h-10 px-4">
+                <Link
+                  href="/auth/register"
+                  className="site-btn-primary h-10 px-4"
+                >
                   Book a stay
                 </Link>
               </div>
@@ -207,7 +210,11 @@ function Header() {
               onClick={() => setMenuOpen((v) => !v)}
               className="grid size-10 cursor-pointer place-items-center rounded-xl border border-forest-950/10 text-forest-950 transition-colors hover:bg-forest-950/5 lg:hidden"
             >
-              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+              {menuOpen ? (
+                <X className="size-5" />
+              ) : (
+                <Menu className="size-5" />
+              )}
             </button>
           </div>
         </div>
@@ -233,7 +240,9 @@ function Header() {
                     }`}
                   >
                     {label}
-                    {active && <span className="size-1.5 rounded-full bg-gold-400" />}
+                    {active && (
+                      <span className="size-1.5 rounded-full bg-gold-400" />
+                    )}
                   </Link>
                 );
               })}
@@ -253,13 +262,17 @@ function Header() {
                       <p className="truncate font-semibold text-forest-950">
                         {user.user_name || "Guest"}
                       </p>
-                      <p className="truncate text-xs text-ink-500">{user.email}</p>
+                      <p className="truncate text-xs text-ink-500">
+                        {user.email}
+                      </p>
                     </div>
                   </div>
                   {isStaff && (
                     <Link href="/admin" className="site-btn-ghost w-full">
                       <ShieldCheck className="size-4" />
-                      {user?.role === "admin" ? "Open admin dashboard" : "Open staff portal"}
+                      {user?.role === "admin"
+                        ? "Open admin dashboard"
+                        : "Open staff portal"}
                     </Link>
                   )}
                   <button
@@ -281,7 +294,10 @@ function Header() {
                     <UserRound className="size-4" />
                     Sign in
                   </Link>
-                  <Link href="/auth/register" className="site-btn-primary w-full">
+                  <Link
+                    href="/auth/register"
+                    className="site-btn-primary w-full"
+                  >
                     <CalendarCheck className="size-4" />
                     Create a guest account
                   </Link>
