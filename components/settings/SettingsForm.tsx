@@ -529,9 +529,8 @@ export function SettingsForm({ initial }: { initial: Settings }) {
               <p className="font-bold">SMS sending failed</p>
               <p className="mt-1 break-words">{f.sms_last_error}</p>
               <p className="mt-1">
-                Check your BulkSMSBD sender ID and account. Until SMS sending
-                works, new guest bookings skip SMS verification so guests can
-                still book.
+                Check your BulkSMSBD sender ID and account. New guest bookings
+                requiring SMS verification will be cancelled if delivery fails.
               </p>
               {f.sms_last_error_at && (
                 <p className="mt-1 opacity-80">

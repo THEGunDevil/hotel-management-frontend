@@ -1,4 +1,8 @@
 {
+  "Check your BulkSMSBD sender ID and account. New guest bookings requiring SMS verification will be cancelled if delivery fails.": "BulkSMSBD-এর সেন্ডার আইডি ও অ্যাকাউন্ট পরীক্ষা করুন। এসএমএস পাঠানো না গেলে যাচাই প্রয়োজন এমন নতুন অতিথি বুকিং বাতিল হবে।",
+  "Phone verification is temporarily unavailable. Please try again later or contact the hotel.": "ফোন যাচাই সাময়িকভাবে বন্ধ আছে। পরে চেষ্টা করুন বা হোটেলে যোগাযোগ করুন।",
+  "We could not send the verification code. Please try again later or contact the hotel.": "যাচাই কোড পাঠানো যায়নি। পরে চেষ্টা করুন বা হোটেলে যোগাযোগ করুন।",
+  "Guest phone verification is required before confirming this booking.": "বুকিং নিশ্চিত করার আগে অতিথির ফোন যাচাই করতে হবে।",
   "Times and rules shown on the website.": "ওয়েবসাইটে দেখানো সময় ও নিয়ম।",
   "Text for the home page and footer.": "হোম পেজ ও ফুটারের লেখা।",
   "Set the advance payment for bookings.": "বুকিংয়ের অগ্রিম পেমেন্ট নির্ধারণ করুন।",
