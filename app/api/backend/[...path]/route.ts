@@ -1,4 +1,6 @@
 import { NextRequest } from "next/server";
+import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
 
 const upstream = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 type Context = { params: Promise<{ path: string[] }> };
@@ -15,6 +17,20 @@ async function forward(request: NextRequest, { params }: Context) {
   }
   const url = `${upstream.replace(/\/$/, "")}/${path.map(encodeURIComponent).join("/")}${request.nextUrl.search}`;
   const headers = new Headers();
+  // Vercel overwrites this header at its edge. Sign it so direct API callers
+  // cannot impersonate visitors by supplying their own forwarding headers.
+  if (process.env.VERCEL === "1") {
+    const ip = request.headers.get("x-vercel-forwarded-for")?.trim() ?? "";
+    const secret = process.env.RATE_LIMIT_PROXY_SECRET ?? "";
+    if (!isIP(ip) || Buffer.byteLength(secret) < 32) {
+      return Response.json({ error: "Rate limiting is not configured." }, { status: 503 });
+    }
+    const timestamp = Math.floor(Date.now() / 1000).toString();
+    const signature = createHmac("sha256", secret).update(timestamp + "." + ip).digest("hex");
+    headers.set("x-rate-limit-ip", ip);
+    headers.set("x-rate-limit-timestamp", timestamp);
+    headers.set("x-rate-limit-signature", signature);
+  }
   for (const name of ["content-type", "accept", "authorization"]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
