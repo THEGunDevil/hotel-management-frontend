@@ -654,3 +654,27 @@ html[lang="bn"] .font-display {
   }
 }
 
+/* Admin navigation follows the viewport without smooth page-scroll animations. */
+html:has(.admin-shell) {
+  scroll-behavior: auto;
+}
+
+@media (max-width: 1023px) {
+  .admin-main {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  .admin-mobile-nav {
+    padding-bottom: max(0.25rem, env(safe-area-inset-bottom, 0px));
+    overscroll-behavior: contain;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  /* Leave room for the keyboard while editing a form. */
+  body:has(input:not([type="checkbox"]):not([type="radio"]):focus) .admin-mobile-nav,
+  body:has(textarea:focus) .admin-mobile-nav,
+  body:has([contenteditable="true"]:focus) .admin-mobile-nav {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+

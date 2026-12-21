@@ -174,11 +174,32 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!open) return;
+    const mobile = window.matchMedia("(max-width: 1023px)");
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    const previousOverscroll = root.style.overscrollBehavior;
+    const updateScrollLock = () => {
+      if (mobile.matches) {
+        root.style.overflow = "hidden";
+        root.style.overscrollBehavior = "none";
+      } else {
+        root.style.overflow = previousOverflow;
+        root.style.overscrollBehavior = previousOverscroll;
+        setOpen(false);
+      }
+    };
+    updateScrollLock();
+    mobile.addEventListener("change", updateScrollLock);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      root.style.overflow = previousOverflow;
+      root.style.overscrollBehavior = previousOverscroll;
+      mobile.removeEventListener("change", updateScrollLock);
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
   // The sign-in page must not show the dashboard chrome.
@@ -194,7 +215,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     ) : null;
 
   return (
-    <div className="min-h-screen bg-sand-50 text-forest-950 lg:flex">
+    <div className="admin-shell min-h-dvh bg-sand-50 text-forest-950 lg:flex">
       {/* Mobile top bar */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-white/10 bg-forest-950 px-3 text-white sm:px-4 lg:hidden">
         <div className="flex min-w-0 items-center gap-2">
@@ -243,18 +264,18 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div
           aria-hidden="true"
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-30 bg-forest-950/60 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-40 bg-forest-950/60 lg:hidden"
         />
       )}
 
       {/* Sidebar */}
       <aside
         id="admin-sidebar"
-        className={`fixed inset-y-0 left-0 z-40 flex w-[min(20rem,88vw)] flex-col overflow-y-auto bg-forest-950 text-cream-100 transition-transform duration-200 motion-reduce:transition-none lg:visible lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(20rem,88vw)] flex-col overflow-y-auto overscroll-contain bg-forest-950 text-cream-100 transition-transform duration-200 motion-reduce:transition-none lg:visible lg:sticky lg:top-0 lg:w-64 lg:shrink-0 lg:translate-x-0 ${
           open ? "visible translate-x-0" : "invisible -translate-x-full"
         }`}
       >
-        <div className="site-grain flex items-center gap-3 border-b border-white/8 px-5 py-5">
+        <div className="site-grain sticky top-0 z-10 flex items-center gap-3 border-b border-white/8 bg-forest-950 px-5 py-5">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 text-gold-400 ring-1 ring-white/10">
             <BrandMark className="size-5" />
           </span>
@@ -402,7 +423,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 p-4 pb-24 sm:px-6 sm:pt-6 lg:pb-8 lg:p-8">
+        <main className="admin-main min-w-0 flex-1 p-4 sm:px-6 sm:pt-6 lg:p-8">
           <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
       </div>
@@ -410,7 +431,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {/* Mobile quick bar */}
       <nav
         aria-label={t("Menu")}
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 items-stretch border-t border-forest-950/10 bg-white px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-18px_rgba(8,37,28,0.5)] lg:hidden"
+        className={`admin-mobile-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 items-stretch border-t border-forest-950/10 bg-white px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-18px_rgba(8,37,28,0.5)] lg:hidden ${open ? "invisible" : ""}`}
       >
         {[
           { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
