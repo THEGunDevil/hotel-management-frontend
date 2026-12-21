@@ -162,7 +162,7 @@ function Header() {
                     className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-forest-950/12 px-3 text-xs font-semibold text-forest-900 transition-colors hover:bg-forest-950/5"
                   >
                     <ShieldCheck className="size-3.5" />
-                    Admin
+                    {user?.role === "admin" ? "Admin" : "Staff portal"}
                   </Link>
                 )}
                 <Link
@@ -261,7 +261,7 @@ function Header() {
                   {isStaff && (
                     <Link href="/admin" className="site-btn-ghost w-full">
                       <ShieldCheck className="size-4" />
-                      Open admin dashboard
+                      {user?.role === "admin" ? "Open admin dashboard" : "Open staff portal"}
                     </Link>
                   )}
                   <button

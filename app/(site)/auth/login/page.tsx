@@ -53,11 +53,11 @@ export default function LoginPage() {
       queryClient.setQueryData(["user"], user);
       queryClient.removeQueries({ queryKey: ["bookings"] });
 
-      router.replace(
-        user.role === "admin" || user.role === "staff"
-          ? "/admin/bookings"
-          : "/my-bookings",
-      );
+      if (user.role === "admin" || user.role === "staff") {
+        window.location.replace("/admin/bookings");
+      } else {
+        router.replace("/my-bookings");
+      }
     },
   });
 

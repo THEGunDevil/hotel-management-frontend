@@ -82,7 +82,7 @@ export default function AdminLoginPage() {
       queryClient.setQueryData(["user"], user);
       queryClient.removeQueries({ queryKey: ["bookings"] });
 
-      router.push("/admin");
+      window.location.replace("/admin");
     },
   });
 

@@ -1,5 +1,5 @@
 // One place that talks to the backend. Every API call goes through request().
-export const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+export const BASE = "/api/backend";
 
 // Single in-flight refresh promise to prevent concurrent duplicate refreshes.
 let refreshPromise: Promise<boolean> | null = null;
