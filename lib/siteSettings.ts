@@ -3,6 +3,7 @@ import type { PublicSettings } from "./api";
 // Same values as the database defaults, used before the request finishes or
 // when the settings request fails.
 export const DEFAULT_SITE_SETTINGS: PublicSettings = {
+  show_language_toggle: true,
   hotel_name: process.env.NEXT_PUBLIC_HOTEL_NAME ?? "Hotel",
   phone: "01711-000111",
   whatsapp: "8801711000111",

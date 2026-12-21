@@ -210,7 +210,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
 
   type TextKey = Exclude<
     keyof Settings,
-    "deposit_percent" | "deposit_enabled" | "phone_verification_enabled"
+    "deposit_percent" | "deposit_enabled" | "phone_verification_enabled" | "show_language_toggle"
   >;
 
   const field = (
@@ -257,7 +257,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
       <Section
         icon={Building2}
         title="Hotel details"
-        description="Shown across the public website, invoices, vouchers and guest messages."
+          description="Used on the site, invoices, vouchers and guest messages."
       >
         <div className="grid gap-4 sm:grid-cols-2">
           {field(
@@ -354,7 +354,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
       <Section
         icon={Clock}
         title="Arrival times & policies"
-        description="Check-in and check-out times and house rules shown on the website."
+          description="Times and rules shown on the website."
       >
         <div className="grid gap-4 sm:grid-cols-2">
           {field(
@@ -397,7 +397,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
       <Section
         icon={Text}
         title="Home page & footer text"
-        description="Main text shown on the home page and in the site footer."
+          description="Text for the home page and footer."
       >
         <div className="grid gap-4">
           {field(
@@ -449,10 +449,24 @@ export function SettingsForm({ initial }: { initial: Settings }) {
         </div>
       </Section>
 
-      <Section
+        <Section
+          icon={Globe}
+          title="Language"
+          description="Set language options for the app."
+        >
+          <ToggleRow
+            id="settings-language-toggle"
+            checked={f.show_language_toggle}
+            onChange={(checked) => setF({ ...f, show_language_toggle: checked })}
+            title="Show language switch"
+            description="When off, the app uses English."
+          />
+        </Section>
+
+        <Section
         icon={CreditCard}
         title="Booking payments"
-        description="How much guests pay in advance when booking a room."
+          description="Set the advance payment for bookings."
       >
         <div className="space-y-4">
           <ToggleRow

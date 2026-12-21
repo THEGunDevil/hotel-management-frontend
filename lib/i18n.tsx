@@ -8,6 +8,7 @@ import React, {
 } from "react";
 import translationsData from "@/lib/translations.json";
 import { translateBangla } from "./translate";
+import { useSiteSettings } from "./queries";
 
 export type Lang = "en" | "bn";
 
@@ -16,12 +17,14 @@ const LEGACY_KEY = "admin_lang";
 
 type LangContextValue = {
   lang: Lang;
+  showLanguageToggle: boolean;
   setLang: (next: Lang) => void;
   t: (text: string) => string;
 };
 
 const LangContext = createContext<LangContextValue>({
   lang: "en",
+  showLanguageToggle: true,
   setLang: () => {},
   t: (text) => text,
 });
@@ -29,7 +32,9 @@ const LangContext = createContext<LangContextValue>({
 const translations = translationsData as Record<string, string>;
 
 export function LangProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("en");
+  const { show_language_toggle: showLanguageToggle } = useSiteSettings(true);
+  const [preferredLang, setLangState] = useState<Lang>("en");
+  const lang = showLanguageToggle ? preferredLang : "en";
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -47,8 +52,8 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     try {
-      localStorage.setItem(STORAGE_KEY, lang);
-      localStorage.setItem(LEGACY_KEY, lang);
+      localStorage.setItem(STORAGE_KEY, preferredLang);
+      localStorage.setItem(LEGACY_KEY, preferredLang);
     } catch {
       // Storage can be blocked.
     }
@@ -56,13 +61,13 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
     return () => {
       document.documentElement.lang = "en";
     };
-  }, [lang, ready]);
+  }, [lang, preferredLang, ready]);
 
   const t = (text: string) =>
     lang === "bn" ? translateBangla(text) : text;
 
   return (
-    <LangContext.Provider value={{ lang, setLang: setLangState, t }}>
+    <LangContext.Provider value={{ lang, showLanguageToggle, setLang: setLangState, t }}>
       {children}
     </LangContext.Provider>
   );

@@ -50,10 +50,12 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-background font-sans text-foreground">
-        <LangProvider>
-          <LanguageTranslator />
-          <Providers>{children}</Providers>
-        </LangProvider>
+        <Providers>
+          <LangProvider>
+            <LanguageTranslator />
+            {children}
+          </LangProvider>
+        </Providers>
       </body>
     </html>
   );

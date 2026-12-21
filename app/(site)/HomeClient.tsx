@@ -48,10 +48,10 @@ const ROOM_FALLBACK =
   "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80";
 
 const HIGHLIGHTS = [
-  { icon: Coffee, title: "Breakfast included", text: "Home-style breakfast every morning, 7:30 – 10:00 am." },
-  { icon: Wifi, title: "Fast fibre Wi-Fi", text: "Reliable enough for video calls and remote work." },
-  { icon: Zap, title: "Full power backup", text: "Automatic generator keeps AC and lights running." },
-  { icon: ShieldCheck, title: "24-hour front desk", text: "Late arrivals and local trips are easy to arrange." },
+  { icon: Coffee, title: "Breakfast included", text: "Home-style breakfast daily, 7:30–10 am." },
+  { icon: Wifi, title: "Fast fibre Wi-Fi", text: "Reliable Wi-Fi for calls and work." },
+  { icon: Zap, title: "Full power backup", text: "Generator keeps AC and lights on." },
+  { icon: ShieldCheck, title: "24-hour front desk", text: "Help with late arrivals and local trips." },
 ];
 
 const AMENITY_PREVIEW = [
@@ -85,19 +85,19 @@ export function HomeClient({
     },
     {
       q: "Do I need an account to book a room?",
-      a: "No. You can book as a guest with your name and phone number. You can also create a free account to see all your stays in one place.",
+      a: "No. Book with your name and phone number, or create a free account to track stays.",
     },
     {
       q: "When is my booking confirmed?",
       a: site.deposit_enabled
-        ? "If you pay an advance deposit, your booking is confirmed right away. Pay-at-hotel requests are reviewed by our staff and confirmed by phone, usually within a few minutes."
-        : "Pay-at-hotel requests are reviewed by our staff and confirmed by phone, usually within a few minutes.",
+        ? "Advance payments confirm instantly. Staff confirm pay-at-hotel requests by phone, usually within minutes."
+        : "Staff usually confirm pay-at-hotel requests by phone within minutes.",
     },
     {
       q: "How do I pay?",
       a: site.deposit_enabled
-        ? "Choose an advance deposit (a share of the total) or pay the full amount at the hotel. We accept cash, cards and mobile banking at the desk."
-        : "Pay the full amount at the hotel. We accept cash, cards and mobile banking at the desk.",
+        ? "Pay a deposit or pay in full at the hotel. We accept cash, cards and mobile banking."
+        : "Pay in full at the hotel by cash, card or mobile banking.",
     },
     {
       q: "Where is the hotel?",
@@ -105,7 +105,7 @@ export function HomeClient({
     },
     {
       q: "Can I cancel my booking?",
-      a: "Yes. Sign in and open My Bookings to cancel a Pending or Confirmed stay. The room is released for other guests right away.",
+      a: "Yes. Sign in to My Bookings to cancel a pending or confirmed stay.",
     },
   ];
   const [chosen, setChosen] = useState({

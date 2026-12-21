@@ -47,6 +47,7 @@ export interface Guest {
   address: string;
 }
 export interface PublicSettings {
+  show_language_toggle: boolean;
   hotel_name: string;
   phone: string;
   whatsapp: string;

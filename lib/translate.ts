@@ -1,6 +1,9 @@
 import translationsData from "./translations.json";
 
 const dictionary = translationsData as Record<string, string>;
+const normalizedDictionary = Object.fromEntries(
+  Object.entries(dictionary).map(([key, value]) => [key.trim().replace(/\s+/g, " "), value]),
+);
 const months: Record<string, string> = {
   Jan: "জানু", Feb: "ফেব্রু", Mar: "মার্চ", Apr: "এপ্রি",
   May: "মে", Jun: "জুন", Jul: "জুলা", Aug: "আগ",
@@ -69,7 +72,11 @@ export function translateBangla(value: string): string {
   if (value.includes("\n")) return value.split("\n").map(translateBangla).join("\n");
   const clean = value.trim().replace(/\s+/g, " ");
   if (!clean) return value;
-  let result = Object.hasOwn(dictionary, clean) ? dictionary[clean] : undefined;
+  let result = Object.hasOwn(dictionary, clean)
+    ? dictionary[clean]
+    : Object.hasOwn(normalizedDictionary, clean)
+      ? normalizedDictionary[clean]
+      : undefined;
   if (result === undefined) {
     let match: RegExpMatchArray | null;
     if ((match = clean.match(/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?: (\d{4}))?$/))) {

@@ -32,13 +32,13 @@ const AMENITIES = [
     icon: Droplets,
     title: "24-hour hot & cold water",
     badge: "All rooms",
-    desc: "Dedicated geysers in every attached bathroom, with fresh towels and essential toiletries.",
+    desc: "Every attached bathroom has hot water, towels and toiletries.",
   },
   {
     icon: Wifi,
     title: "High-speed fibre Wi-Fi",
     badge: "Free",
-    desc: "Floor-by-floor dual-band access points, reliable enough for video calls and remote work.",
+    desc: "Dual-band Wi-Fi on every floor for calls and work.",
   },
   {
     icon: Zap,
@@ -50,13 +50,13 @@ const AMENITIES = [
     icon: Car,
     title: "Secure on-site parking",
     badge: "Free",
-    desc: "Gated ground-floor parking for private cars and motorcycles under 24-hour CCTV.",
+    desc: "Gated car and motorcycle parking with 24-hour CCTV.",
   },
   {
     icon: ShieldCheck,
     title: "Round-the-clock front desk",
     badge: "24/7 staff",
-    desc: "Late-night check-in support, luggage storage, and local rickshaw or CNG arrangements on request.",
+    desc: "Late check-in, luggage storage and local transport on request.",
   },
 ];
 

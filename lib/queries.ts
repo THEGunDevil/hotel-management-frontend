@@ -51,11 +51,12 @@ export const useSettings = () =>
     staleTime: 5 * 60_000,
   });
 
-export const useSiteSettings = (): PublicSettings => {
+export const useSiteSettings = (poll = false): PublicSettings => {
   const { data } = useQuery({
     queryKey: keys.publicSettings,
     queryFn: api.getPublicSettings,
-    staleTime: 10 * 60_000,
+    staleTime: 60_000,
+    refetchInterval: poll ? 60_000 : false,
     retry: 1,
   });
   return { ...DEFAULT_SITE_SETTINGS, ...(data ?? {}) };

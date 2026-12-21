@@ -30,17 +30,17 @@ const VALUES = [
   {
     icon: Sparkles,
     title: "Quietly clean",
-    text: "Every room is aired, wiped down and reset between guests. Fresh linen and towels come as standard, never as an extra.",
+    text: "Rooms are cleaned between stays, with fresh linen and towels included.",
   },
   {
     icon: HeartHandshake,
     title: "Honest hospitality",
-    text: "The price you see is the price you pay. Breakfast is included, and the front desk will help you plan your day without a sales pitch.",
+    text: "Prices include breakfast. The front desk can help plan your day.",
   },
   {
     icon: ShieldCheck,
     title: "Safe and steady",
-    text: "A gated compound, CCTV in shared areas, a standby generator and someone awake at the desk through the night.",
+    text: "Gated grounds, shared-area CCTV, backup power and a 24-hour desk.",
   },
 ];
 

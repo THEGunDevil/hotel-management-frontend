@@ -10,7 +10,8 @@ export function LanguageToggle({
   tone?: "light" | "dark";
   className?: string;
 }) {
-  const { lang, setLang } = useAdminLang();
+  const { lang, setLang, showLanguageToggle } = useAdminLang();
+  if (!showLanguageToggle) return null;
 
   const colors =
     tone === "dark"
