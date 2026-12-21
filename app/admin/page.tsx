@@ -127,7 +127,7 @@ export default function Dashboard() {
         description={heading || t("Daily operations at a glance")}
         actions={
           <>
-            <Link href="/admin/bookings" className="site-btn-primary h-10 px-4">
+            <Link href="/admin/bookings/new" className="site-btn-primary h-10 px-4">
               <CalendarPlus className="size-4" />
               {t("New booking")}
             </Link>

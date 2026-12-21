@@ -1,5 +1,6 @@
 "use client";
 
+import { validName, validPhone, validEmail } from "@/lib/validation";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -46,10 +47,10 @@ export function GuestDialog({
   // Check the form. Only save if there are no errors.
   const submit = () => {
     const e: Record<string, string> = {};
-    if (f.name.trim().length < 2) e.name = "Enter the guest's name.";
-    if (!/^01\d{3}-?\d{6}$/.test(f.phone))
+    if (!validName(f.name)) e.name = "Enter the guest's name.";
+    if (!validPhone(f.phone))
       e.phone = "Enter a valid phone number, like 01712-345678.";
-    if (f.email && !/^\S+@\S+\.\S+$/.test(f.email))
+    if (f.email.trim() && !validEmail(f.email))
       e.email = "Enter a valid email, or leave it empty.";
     setErr(e);
     if (!Object.keys(e).length) save.mutate();

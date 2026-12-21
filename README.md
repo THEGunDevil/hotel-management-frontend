@@ -2,6 +2,13 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+Booking dates use the hotel timezone and the maximum stay length. If the backend
+overrides `HOTEL_TIMEZONE` or `MAX_STAY_NIGHTS`, set
+`NEXT_PUBLIC_HOTEL_TIMEZONE` and `NEXT_PUBLIC_MAX_STAY_NIGHTS` to matching
+values in the frontend build environment. Defaults are `Asia/Dhaka` and 30 nights.
+
+Run the validation tests with `node --test tests/validation.test.mjs`.
+
 First, run the development server:
 
 ```bash

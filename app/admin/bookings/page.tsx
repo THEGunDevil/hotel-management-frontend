@@ -50,7 +50,8 @@ import { PageState } from "@/components/Shell";
 import { AdminPageHeader } from "@/components/AdminPageHeader";
 import { Pagination } from "@/components/Pagination";
 import { StatusBadge } from "@/components/StatusBadge";
-import { NewBookingDialog } from "@/components/admin/NewBookingDialog";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { Invoice } from "@/components/Invoice";
 import { CheckoutDialog } from "@/components/checkin/CheckoutDialog";
 import {
@@ -98,7 +99,6 @@ export default function Bookings() {
 
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<string>("all");
-  const [open, setOpen] = useState(false);
   const [cancel, setCancel] = useState<Booking | null>(null);
   const [detail, setDetail] = useState<Booking | null>(null);
   const [out, setOut] = useState<Booking | null>(null);
@@ -263,15 +263,15 @@ export default function Bookings() {
         title="Bookings"
         description="Review requests, confirm stays and update status as guests arrive and leave."
         actions={
-          <Button onClick={() => setOpen(true)} className="h-10">
+          <Link href="/admin/bookings/new" className={buttonVariants()}>
             <Plus className="size-4" />
             {t("New booking")}
-          </Button>
+          </Link>
         }
       />
 
       {/* Summary */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
         {[
           {
             label: t("Total bookings"),
@@ -298,15 +298,15 @@ export default function Bookings() {
             tone: "bg-cream-100 text-clay-600",
           },
         ].map(({ label, value, icon: Icon, tone }) => (
-          <div key={label} className="admin-surface flex items-center gap-4 p-4">
-            <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}>
+          <div key={label} className="admin-surface flex min-w-0 flex-col items-start gap-2 p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
+            <span className={`grid size-9 shrink-0 place-items-center sm:size-11 rounded-xl ${tone}`}>
               <Icon className="size-5" />
             </span>
             <div className="min-w-0">
-              <p className="truncate font-display text-2xl font-semibold text-forest-950">
+              <p className="break-words font-display text-xl sm:text-2xl font-semibold text-forest-950">
                 {value}
               </p>
-              <p className="truncate text-xs font-semibold text-ink-500">
+              <p className="text-xs font-semibold text-ink-500">
                 {label}
               </p>
             </div>
@@ -543,7 +543,6 @@ export default function Bookings() {
         )}
       </PageState>
 
-      {open && <NewBookingDialog onClose={() => setOpen(false)} />}
 
       {/* Booking detail dialog */}
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>

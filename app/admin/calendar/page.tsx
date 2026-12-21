@@ -18,7 +18,7 @@ import { useCalendar } from "@/lib/queries";
 const DAYS = 14;
 
 function iso(d: Date) {
-  return d.toLocaleDateString("en-CA");
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
 }
 
 function addDays(date: string, n: number) {
@@ -54,7 +54,7 @@ export default function CalendarPage() {
     setStart(t);
   }, []);
   const end = start ? addDays(start, DAYS - 1) : "";
-  const cal = useCalendar(start, end);
+  const cal = useCalendar(start, start ? addDays(start, DAYS) : "");
 
   const days = useMemo(
     () => (start ? Array.from({ length: DAYS }, (_, i) => addDays(start, i)) : []),
@@ -133,11 +133,15 @@ export default function CalendarPage() {
           Add rooms to see the calendar.
         </div>
       ) : (
-        <div className="admin-surface overflow-x-auto">
-          <table className="w-full min-w-[900px] border-collapse text-xs">
+        <div className="admin-surface overflow-x-auto" role="region" aria-label="Room calendar" tabIndex={0}>
+          <table className="w-full min-w-[660px] table-fixed border-collapse text-[10px] sm:min-w-[900px] sm:table-auto sm:text-xs">
+            <colgroup>
+              <col className="w-[72px] sm:w-auto" />
+              {days.map((d) => <col key={d} />)}
+            </colgroup>
             <thead>
               <tr className="border-b border-forest-950/8">
-                <th className="sticky left-0 z-10 bg-white px-3 py-2 text-left font-semibold text-ink-500">
+                <th className="sticky left-0 z-10 bg-white px-1.5 py-1 text-left font-semibold text-ink-500 sm:px-3 sm:py-2">
                   Room
                 </th>
                 {days.map((d) => {
@@ -146,13 +150,13 @@ export default function CalendarPage() {
                   return (
                     <th
                       key={d}
-                      className={`min-w-[74px] border-l border-forest-950/5 px-1.5 py-2 text-center font-semibold ${
+                      className={`border-l border-forest-950/5 px-0.5 py-1 text-center font-semibold sm:min-w-[74px] sm:px-1.5 sm:py-2 ${
                         isToday ? "bg-gold-50 text-forest-950" : "text-ink-500"
                       }`}
                     >
-                      <div className="text-[0.62rem] uppercase">{l.weekday}</div>
-                      <div className="text-sm font-bold">{l.day}</div>
-                      <div className="text-[0.62rem]">{l.month}</div>
+                      <div className="text-[9px] uppercase sm:text-[0.62rem]">{l.weekday}</div>
+                      <div className="text-xs font-bold sm:text-sm">{l.day}</div>
+                      <div className="hidden text-[0.62rem] sm:block">{l.month}</div>
                     </th>
                   );
                 })}
@@ -161,10 +165,10 @@ export default function CalendarPage() {
             <tbody>
               {rooms.map((r) => (
                 <tr key={r.id} className="border-b border-forest-950/6 last:border-0">
-                  <th className="sticky left-0 z-10 bg-white px-3 py-2 text-left align-top">
-                    <p className="font-bold text-forest-950">Room {r.number}</p>
-                    <p className="text-[0.68rem] font-normal text-ink-500">
-                      {r.type} · {bdt(r.price)}
+                  <th className="sticky left-0 z-10 bg-white px-1.5 py-1 text-left align-top sm:px-3 sm:py-2">
+                    <p className="truncate font-bold text-forest-950">Room {r.number}</p>
+                    <p className="truncate text-[9px] font-normal text-ink-500 sm:text-[0.68rem]">
+                      {r.type}<span className="hidden sm:inline"> · {bdt(r.price)}</span>
                     </p>
                   </th>
                   {days.map((d) => {
@@ -173,12 +177,12 @@ export default function CalendarPage() {
                     return (
                       <td
                         key={d}
-                        className={`border-l border-forest-950/5 p-1 align-top ${
+                        className={`border-l border-forest-950/5 p-0.5 align-top sm:p-1 ${
                           isToday ? "bg-gold-50/50" : ""
                         }`}
                       >
                         {list.length === 0 ? (
-                          <span className="block py-2 text-center text-ink-500/30">
+                          <span className="block py-1 text-center text-ink-500/30 sm:py-2">
                             ·
                           </span>
                         ) : (
@@ -187,7 +191,7 @@ export default function CalendarPage() {
                               <div
                                 key={b.id}
                                 title={`${b.user_name} · ${b.booking_reference} · ${b.check_in.slice(0, 10)} → ${b.check_out.slice(0, 10)}`}
-                                className={`rounded-md border px-1.5 py-1 text-[0.66rem] leading-tight font-semibold ${
+                                className={`rounded border px-0.5 py-0.5 text-[9px] leading-tight font-semibold sm:rounded-md sm:px-1.5 sm:py-1 sm:text-[0.66rem] ${
                                   STATUS_COLORS[b.status] ??
                                   "border-forest-200 bg-forest-50 text-forest-900"
                                 }`}

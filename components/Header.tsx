@@ -90,10 +90,10 @@ function Header() {
       </div>
 
       <header className="sticky top-0 z-40 border-b border-forest-950/8 bg-cream-50/95 text-forest-950 backdrop-blur-md">
-        <div className="site-container flex h-16 items-center justify-between gap-4 sm:h-18">
+        <div className="site-container flex h-14 items-center justify-between gap-2 sm:h-18 sm:gap-4">
           <Link
             href="/"
-            className="group flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-600"
+            className="group flex min-w-0 items-center gap-2 rounded-xl sm:gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest-600"
             aria-label={`${site.hotel_name} home`}
           >
             <span className="grid size-10 place-items-center rounded-xl bg-forest-900 text-gold-400 shadow-sm transition-colors group-hover:bg-forest-800">
@@ -108,11 +108,11 @@ function Header() {
                 <path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-5h6v5M9 11h.01M15 11h.01" />
               </svg>
             </span>
-            <span className="flex flex-col leading-none">
-              <span className="font-display text-xl font-semibold tracking-tight">
+            <span className="flex min-w-0 flex-col leading-none">
+              <span className="truncate font-display text-lg font-semibold tracking-tight sm:text-xl">
                 {site.hotel_name}
               </span>
-              <span className="mt-1 text-[0.62rem] font-bold tracking-[0.22em] text-clay-600 uppercase">
+              <span className="mt-1 hidden text-[0.62rem] sm:block font-bold tracking-[0.22em] text-clay-600 uppercase">
                 {site.tagline}
               </span>
             </span>
@@ -148,7 +148,7 @@ function Header() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <LanguageToggle />
+            <LanguageToggle className="hidden sm:inline-flex" />
             <ThemeToggle />
             {user ? (
               <div className="hidden items-center gap-2 sm:flex">
@@ -223,7 +223,7 @@ function Header() {
         {menuOpen && (
           <div
             id="mobile-nav"
-            className="border-t border-forest-950/8 bg-cream-50 px-5 pt-3 pb-5 shadow-lg lg:hidden"
+            className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-forest-950/8 bg-cream-50 px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-lg sm:px-5 lg:hidden"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
               {NAV.map(({ href, label, match }) => {
@@ -232,6 +232,7 @@ function Header() {
                   <Link
                     key={href}
                     href={href}
+                    onClick={() => setMenuOpen(false)}
                     aria-current={active ? "page" : undefined}
                     className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-sm font-semibold transition-colors ${
                       active

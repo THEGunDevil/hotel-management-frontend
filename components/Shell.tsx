@@ -10,6 +10,7 @@ import {
   BedDouble,
   CalendarCheck,
   CalendarDays,
+  CalendarPlus,
   ChevronRight,
   ClipboardCheck,
   ExternalLink,
@@ -57,7 +58,9 @@ const nav: NavGroup[] = [
     items: [
       { href: "/admin/calendar", label: "Calendar", icon: CalendarDays },
       { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck, badge: "pending" },
+      { href: "/admin/bookings/new", label: "New booking", icon: CalendarPlus },
       { href: "/admin/check-in-out", label: "Check-in / out", icon: LogIn },
+      { href: "/admin/check-in-out/walk-in", label: "Walk-in check-in", icon: LogIn },
       { href: "/admin/rooms", label: "Rooms", icon: BedDouble },
     ],
   },
@@ -91,7 +94,10 @@ function visibleNav(admin: boolean): NavGroup[] {
 }
 
 function isActive(path: string, href: string) {
-  return href === "/admin" ? path === href : path.startsWith(href);
+  const matches = (target: string) =>
+    path === target || (target !== "/admin" && path.startsWith(target + "/"));
+  return matches(href) && !nav.some((group) =>
+    group.items.some((item) => item.href.length > href.length && matches(item.href)));
 }
 
 function BrandMark({ className = "size-5" }: { className?: string }) {
@@ -188,9 +194,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
     ) : null;
 
   return (
-    <div className="min-h-screen bg-sand-50 text-forest-950 md:flex">
+    <div className="min-h-screen bg-sand-50 text-forest-950 lg:flex">
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-white/10 bg-forest-950 px-3 text-white sm:px-4 md:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-white/10 bg-forest-950 px-3 text-white sm:px-4 lg:hidden">
         <div className="flex min-w-0 items-center gap-2">
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/10 text-gold-400">
             <BrandMark className="size-4" />
@@ -203,12 +209,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <LanguageToggle tone="dark" className="border-transparent bg-transparent" />
+          <LanguageToggle tone="dark" className="hidden border-transparent bg-transparent sm:inline-flex" />
           <ThemeToggle tone="dark" className="border-transparent" />
           <button
             type="button"
             aria-label={t("Search")}
-            onClick={() => setMobileSearch((v) => !v)}
+            onClick={() => { setOpen(false); setMobileSearch((v) => !v); }}
             className="grid size-9 cursor-pointer place-items-center rounded-lg text-cream-100 transition-colors hover:bg-white/10"
           >
             {mobileSearch ? <X className="size-5" /> : <Search className="size-5" />}
@@ -218,7 +224,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             aria-label={t(open ? "Close menu" : "Open menu")}
             aria-expanded={open}
             aria-controls="admin-sidebar"
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => { setMobileSearch(false); setOpen((v) => !v); }}
             className="grid size-9 cursor-pointer place-items-center rounded-lg text-cream-100 transition-colors hover:bg-white/10"
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -227,7 +233,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </header>
 
       {mobileSearch && (
-        <div className="sticky top-14 z-30 border-b border-forest-950/8 bg-sand-50/95 p-3 backdrop-blur md:hidden">
+        <div className="sticky top-14 z-30 border-b border-forest-950/8 bg-sand-50/95 p-3 backdrop-blur lg:hidden">
           <GlobalSearch admin={admin} autoFocus onNavigate={() => setMobileSearch(false)} />
         </div>
       )}
@@ -237,15 +243,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div
           aria-hidden="true"
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-30 bg-forest-950/60 backdrop-blur-[2px] md:hidden"
+          className="fixed inset-0 z-30 bg-forest-950/60 backdrop-blur-[2px] lg:hidden"
         />
       )}
 
       {/* Sidebar */}
       <aside
         id="admin-sidebar"
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col overflow-y-auto bg-forest-950 text-cream-100 transition-transform duration-200 motion-reduce:transition-none md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:translate-x-0 ${
-          open ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-40 flex w-[min(20rem,88vw)] flex-col overflow-y-auto bg-forest-950 text-cream-100 transition-transform duration-200 motion-reduce:transition-none lg:visible lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:translate-x-0 ${
+          open ? "visible translate-x-0" : "invisible -translate-x-full"
         }`}
       >
         <div className="site-grain flex items-center gap-3 border-b border-white/8 px-5 py-5">
@@ -264,7 +270,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             type="button"
             aria-label={t("Close menu")}
             onClick={() => setOpen(false)}
-            className="ml-auto grid size-8 cursor-pointer place-items-center rounded-lg text-cream-100/70 hover:bg-white/10 md:hidden"
+            className="ml-auto grid size-8 cursor-pointer place-items-center rounded-lg text-cream-100/70 hover:bg-white/10 lg:hidden"
           >
             <X className="size-4" />
           </button>
@@ -284,6 +290,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <Link
                     key={href}
                     href={href}
+                    onClick={() => setOpen(false)}
                     aria-current={active ? "page" : undefined}
                     className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                       active
@@ -323,6 +330,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="space-y-2 border-t border-white/8 p-3">
+          <div className="px-3 py-1 sm:hidden"><LanguageToggle tone="dark" /></div>
           {user && (
             <div className="flex items-center gap-2.5 rounded-xl bg-white/5 px-3 py-2.5">
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-gold-400 text-xs font-bold text-forest-950">
@@ -362,7 +370,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
       {/* Main column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 hidden h-14 items-center justify-between gap-4 border-b border-forest-950/8 bg-sand-50/90 px-6 backdrop-blur-md md:flex lg:px-8">
+        <header className="sticky top-0 z-20 hidden h-14 items-center justify-between gap-4 border-b border-forest-950/8 bg-sand-50/90 px-6 backdrop-blur-md lg:flex lg:px-8">
           <div className="flex items-center gap-2 text-sm">
             <span className="font-semibold text-ink-500">{t("Admin")}</span>
             <ChevronRight className="size-3.5 text-ink-500/40" />
@@ -394,7 +402,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 p-4 pb-24 sm:px-6 sm:pt-6 md:pb-8 lg:p-8">
+        <main className="min-w-0 flex-1 p-4 pb-24 sm:px-6 sm:pt-6 lg:pb-8 lg:p-8">
           <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
       </div>
@@ -402,14 +410,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {/* Mobile quick bar */}
       <nav
         aria-label={t("Menu")}
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 items-stretch border-t border-forest-950/10 bg-white px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-18px_rgba(8,37,28,0.5)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 items-stretch border-t border-forest-950/10 bg-white px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-18px_rgba(8,37,28,0.5)] lg:hidden"
       >
         {[
           { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
           { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck },
           { href: "/admin/check-in-out", label: "Check-in", icon: LogIn },
         ].map(({ href, label, icon: Icon }) => {
-          const active = isActive(path, href);
+          const active = path === href || (href !== "/admin" && path.startsWith(href + "/"));
           return (
             <Link
               key={href}
@@ -435,7 +443,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         })}
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={() => { setMobileSearch(false); setOpen(true); }}
           aria-label={t("Open menu")}
           className="flex flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-[0.62rem] font-semibold text-ink-500 transition-colors hover:bg-sand-50"
         >

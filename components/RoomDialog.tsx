@@ -1,5 +1,6 @@
 "use client";
 
+import { byteLength, validAmount } from "@/lib/validation";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -80,9 +81,12 @@ export function RoomDialog({
 
   const submit = async () => {
     const e: Record<string, string> = {};
-    if (!f.number.trim()) e.number = "Enter a room number.";
-    if (!(f.price > 0)) e.price = "Price must be above 0.";
-    if (!(f.capacity >= 1)) e.capacity = "At least 1 guest.";
+    if (!f.number.trim() || byteLength(f.number.trim()) > 20)
+      e.number = "Enter a room number up to 20 bytes.";
+    if (!validAmount(f.price, true)) e.price = "Enter a whole amount of 0 or more.";
+    if (!validAmount(f.capacity)) e.capacity = "Enter a whole number of at least 1.";
+    if (byteLength(f.description?.trim() ?? "") > 500)
+      e.description = "Keep the description under 500 bytes.";
     setErr(e);
     if (Object.keys(e).length) return;
 
@@ -259,10 +263,12 @@ export function RoomDialog({
             </Label>
             <Textarea
               id="room-description"
+              aria-invalid={!!err.description}
               value={f.description}
               placeholder="Describe the room, view, bed and bathroom."
               onChange={(e) => setF({ ...f, description: e.target.value })}
             />
+            {err.description && <p className="text-xs text-red-600">{err.description}</p>}
           </div>
         </div>
 

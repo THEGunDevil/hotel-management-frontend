@@ -103,6 +103,7 @@ export type NewBooking = {
   room_id: string;
   check_in: string;
   check_out: string;
+  guests?: number;
   payment_plan: PaymentPlan;
   deposit_method?: PayMethod;
   website?: string;
@@ -256,13 +257,16 @@ export const nights = (a: string, b: string) =>
   Math.max(0, Math.round((+new Date(b) - +new Date(a)) / 864e5));
 export const nightsText = (n: number) => `${n} night${n === 1 ? "" : "s"}`;
 
-const pad = (n: number) => String(n).padStart(2, "0");
-// Local date as YYYY-MM-DD. On the server (during the build) it is a fixed date.
+// Hotel dates use the configured hotel timezone regardless of the device timezone.
 const iso = (days: number) => {
   if (typeof window === "undefined") return "2026-01-01";
-  const t = new Date();
-  t.setDate(t.getDate() + days);
-  return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: process.env.NEXT_PUBLIC_HOTEL_TIMEZONE || "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date());
+  const part = (type: string) => parts.find((p) => p.type === type)!.value;
+  const date = new Date(part("year") + "-" + part("month") + "-" + part("day") + "T00:00:00Z");
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
 };
 export const today = () => iso(0);
 export const tomorrow = () => iso(1);

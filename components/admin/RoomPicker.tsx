@@ -1,5 +1,6 @@
 "use client";
 
+import { validStay } from "@/lib/validation";
 import { useEffect } from "react";
 import { useAvailableRooms } from "@/lib/queries";
 import { bdt, nights, nightsText, type Room } from "@/lib/api";
@@ -28,7 +29,7 @@ export function RoomPicker({
   id?: string;
 }) {
   const stayNights = nights(checkIn, checkOut);
-  const valid = !!checkIn && !!checkOut && stayNights > 0;
+  const valid = validStay(checkIn, checkOut);
   const available = useAvailableRooms(
     { check_in: checkIn, check_out: checkOut, guests: Math.max(1, guests) },
     valid,
@@ -40,10 +41,10 @@ export function RoomPicker({
   useEffect(() => {
     if (!value) return;
     const found = rooms.find((r) => r.id === value);
-    if (found && found !== chosen) onChange(found);
-    if (!found && !available.isFetching && rooms.length > 0) onChange(null);
+    if (found) onChange(found);
+    if (!found && available.isSuccess && !available.isFetching) onChange(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, rooms, available.isFetching]);
+  }, [value, rooms, available.isFetching, available.isSuccess]);
 
   return (
     <div className="space-y-1.5">
@@ -82,6 +83,9 @@ export function RoomPicker({
           ))}
         </SelectContent>
       </Select>
+      {!available.isFetching && valid && !rooms.length && !available.isError && (
+        <p className="text-xs text-ink-500">No rooms free for these dates.</p>
+      )}
       {available.isError && (
         <p className="text-xs text-red-600">{available.error.message}</p>
       )}

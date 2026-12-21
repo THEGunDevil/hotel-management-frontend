@@ -229,7 +229,7 @@
 
   /* Admin building blocks */
   .admin-page {
-    @apply space-y-6;
+    @apply space-y-4 sm:space-y-6;
   }
   .admin-surface {
     @apply rounded-2xl border border-forest-950/8 bg-white shadow-[0_18px_45px_-38px_rgba(8,37,28,0.5)];
@@ -545,5 +545,112 @@ html[lang="bn"] .font-display {
 }
 .dark .border-sky-300 {
   border-color: rgba(56, 189, 248, 0.35);
+}
+
+/* Keep interactive states readable on dark surfaces. These rules follow the
+   surface and text overrides above so hover and focus can take precedence. */
+.dark .site-btn-primary:hover,
+.dark .site-btn-primary:focus-visible {
+  background-color: var(--color-gold-300);
+  color: var(--primary-foreground);
+}
+.dark [data-slot="button"].bg-primary:hover {
+  background-color: var(--color-gold-300);
+  color: var(--primary-foreground);
+}
+.dark .hover\:bg-sand-50:hover,
+.dark .hover\:bg-sand-50\/70:hover,
+.dark .hover\:bg-cream-50:hover,
+.dark .hover\:bg-white:hover,
+.dark .hover\:bg-cream-200\/80:hover {
+  background-color: #263d32;
+  color: var(--foreground);
+}
+.dark .hover\:bg-forest-950\/4:hover,
+.dark .hover\:bg-forest-950\/5:hover,
+.dark .hover\:bg-forest-950\/10:hover,
+.dark .site-btn-ghost:hover {
+  background-color: #263d32;
+  color: var(--foreground);
+}
+.dark .hover\:text-forest-600:hover,
+.dark .hover\:text-forest-700:hover,
+.dark .hover\:text-forest-800:hover,
+.dark .hover\:text-forest-900:hover,
+.dark .hover\:text-forest-950:hover {
+  color: var(--color-gold-300);
+}
+.dark .group:hover .group-hover\:bg-forest-800 {
+  background-color: var(--color-forest-800);
+}
+.dark .group:hover .group-hover\:text-gold-400 {
+  color: var(--color-gold-400);
+}
+.dark [data-slot="select-trigger"] {
+  background-color: var(--card);
+  color: var(--foreground);
+}
+.dark [data-slot="select-item"]:focus,
+.dark [data-slot="select-item"][data-highlighted] {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* Small screens leave room for content, touch controls and device insets. */
+@media (max-width: 767px) {
+  .site-container {
+    padding-inline: 1rem;
+  }
+  .admin-page {
+    min-width: 0;
+  }
+  .site-field, .admin-field,
+  [data-slot="input"], [data-slot="textarea"] {
+    min-width: 0;
+    font-size: 1rem;
+  }
+  .site-field, .admin-field, [data-slot="input"] {
+    min-height: 2.75rem;
+  }
+  [data-slot="dialog-content"] {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    translate: none;
+    width: 100%;
+    max-width: 100%;
+    max-height: min(92dvh, 56rem);
+    border-radius: 1.25rem 1.25rem 0 0;
+    padding: 1rem;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+  [data-slot="dialog-footer"] {
+    margin-inline: -1rem;
+    margin-bottom: -1rem;
+    padding: 1rem;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  .admin-surface {
+    overflow-wrap: anywhere;
+  }
+  .admin-page-actions,
+  .admin-page-actions > div {
+    width: 100%;
+  }
+  .admin-page-actions > :not(div),
+  .admin-page-actions > div > * {
+    flex: 1 1 auto;
+    min-height: 2.75rem;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 389px) {
+  .site-container {
+    padding-inline: 0.75rem;
+  }
 }
 

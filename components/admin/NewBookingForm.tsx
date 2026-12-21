@@ -1,17 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
-import { CalendarPlus, Loader2, XIcon } from "lucide-react";
+import { CalendarPlus, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { byteLength, validEmail, validPhone, validStay, validName, validAmount } from "@/lib/validation";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,20 +24,16 @@ import { useCreateStaffBooking } from "@/lib/queries";
 
 const METHODS: PayMethod[] = ["Cash", "bKash", "Nagad", "Card", "Bank"];
 
-export function NewBookingDialog({
-  onClose,
-  defaults,
-}: {
-  onClose: () => void;
-  defaults?: { room_id?: string; check_in?: string; check_out?: string };
-}) {
+export function NewBookingForm() {
+  const router = useRouter();
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   const create = useCreateStaffBooking();
   const [userName, setUserName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [picked, setPicked] = useState<PickedUser | null>(null);
-  const [checkIn, setCheckIn] = useState(defaults?.check_in || today());
-  const [checkOut, setCheckOut] = useState(defaults?.check_out || tomorrow());
+  const [checkIn, setCheckIn] = useState(today());
+  const [checkOut, setCheckOut] = useState(tomorrow());
   const [guests, setGuests] = useState(2);
   const [room, setRoom] = useState<Room | null>(null);
   const [source, setSource] = useState<"walk-in" | "phone" | "whatsapp">("walk-in");
@@ -58,22 +49,25 @@ export function NewBookingDialog({
   const total = room ? room.price * stayNights : 0;
 
   const submit = () => {
-    if (userName.trim().length < 2) return setErr("Enter the guest name.");
-    if (!/^01\d{9}$/.test(phone.replace(/[^0-9]/g, ""))) {
+    if (!validName(userName)) return setErr("Enter the guest name.");
+    if (!validPhone(phone)) {
       return setErr("Enter a valid phone number, like 01711000111.");
     }
-    if (email.trim() && !/^\S+@\S+\.\S+$/.test(email.trim())) {
+    if (email.trim() && !validEmail(email)) {
       return setErr("Enter a valid email, or leave it empty.");
     }
-    if (!room) return setErr("Choose an available room.");
-    if (stayNights < 1) return setErr("Check-out must be after check-in.");
+    if (!validStay(checkIn, checkOut)) return setErr("Choose valid future dates within the allowed stay length.");
+    if (checkInNow && checkIn !== today()) return setErr("Check-in must be today to check in now.");
+    if (!room || guests > room.capacity) return setErr("Choose an available room with enough space.");
+    if (byteLength(note.trim()) > 500) return setErr("Keep the staff note under 500 bytes.");
+    if (byteLength(advanceTrx.trim()) > 64) return setErr("Keep the TrxID under 64 bytes.");
     const advanceAmount = advance.trim() ? Number(advance) : 0;
-    if (!Number.isFinite(advanceAmount) || advanceAmount < 0) {
+    if (!validAmount(advanceAmount, true)) {
       return setErr("Enter a valid advance amount.");
     }
     if (advanceAmount > total) return setErr("Advance cannot be more than the total.");
-    if ((advanceMethod === "bKash" || advanceMethod === "Nagad") && advanceAmount > 0 && !advanceTrx.trim()) {
-      return setErr("Enter the TrxID for a bKash or Nagad payment.");
+    if ((advanceMethod === "bKash" || advanceMethod === "Nagad" || advanceMethod === "Bank") && advanceAmount > 0 && !advanceTrx.trim()) {
+      return setErr("Enter the TrxID for a mobile or bank payment.");
     }
     setErr("");
     create.mutate(
@@ -101,30 +95,21 @@ export function NewBookingDialog({
               ? `${b.guest} checked in. Room is now occupied.`
               : `Booking ${b.booking_reference} created.`,
           );
-          onClose();
+          router.push(checkInNow ? "/admin/check-in-out" : "/admin/bookings");
         },
         onError: (e: Error) => setErr(e.message),
       },
     );
   };
 
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent
-        showCloseButton={false}
-        className="max-h-[92vh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:max-w-2xl"
-      >
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <CalendarPlus className="size-5" />
-            New booking
-          </DialogTitle>
-          <p className="text-sm text-ink-500">
-            Staff booking. No SMS or email code is needed. The server checks
-            availability and calculates the total.
-          </p>
-        </DialogHeader>
+  if (!mounted) return <p className="text-sm text-ink-500">Loading…</p>;
 
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate className="space-y-6">
+      <header className="space-y-2 border-b border-forest-950/10 pb-5">
+        <h1 className="flex items-center gap-2 font-heading text-2xl font-bold text-forest-950"><CalendarPlus className="size-5" /> New booking</h1>
+        <p className="text-sm text-ink-500">Staff booking. The server checks availability and calculates the total.</p>
+      </header>
         <div className="space-y-4">
           <GuestPicker
             phone={phone}
@@ -143,8 +128,9 @@ export function NewBookingDialog({
               <Input
                 id="nb-checkin"
                 type="date"
+                min={today()}
                 value={checkIn}
-                onChange={(e) => setCheckIn(e.target.value)}
+                onChange={(e) => { setCheckIn(e.target.value); setRoom(null); }}
               />
             </div>
             <div className="space-y-1.5">
@@ -154,8 +140,9 @@ export function NewBookingDialog({
               <Input
                 id="nb-checkout"
                 type="date"
+                min={checkIn || today()}
                 value={checkOut}
-                onChange={(e) => setCheckOut(e.target.value)}
+                onChange={(e) => { setCheckOut(e.target.value); setRoom(null); }}
               />
             </div>
             <div className="space-y-1.5">
@@ -168,7 +155,7 @@ export function NewBookingDialog({
                 min={1}
                 max={10}
                 value={guests}
-                onChange={(e) => setGuests(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
+                onChange={(e) => { setGuests(Math.max(1, Math.min(10, Math.floor(Number(e.target.value) || 1)))); setRoom(null); }}
               />
             </div>
           </div>
@@ -178,7 +165,7 @@ export function NewBookingDialog({
             checkIn={checkIn}
             checkOut={checkOut}
             guests={guests}
-            value={defaults?.room_id && !room ? defaults.room_id : (room?.id ?? "")}
+            value={room?.id ?? ""}
             onChange={setRoom}
           />
 
@@ -262,13 +249,13 @@ export function NewBookingDialog({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="nb-trx" className="text-xs font-semibold text-ink-700">
-                TrxID (optional)
+                TrxID (required for mobile or bank payments)
               </Label>
               <Input
                 id="nb-trx"
                 value={advanceTrx}
                 maxLength={64}
-                placeholder="bKash / Nagad TrxID"
+                placeholder="Transaction ID"
                 onChange={(e) => setAdvanceTrx(e.target.value)}
                 disabled={!advance || Number(advance) <= 0}
               />
@@ -297,6 +284,9 @@ export function NewBookingDialog({
               onChange={(e) => {
                 setCheckInNow(e.target.checked);
                 setSource("walk-in");
+                if (e.target.checked && checkIn !== today()) {
+                  setCheckIn(today()); setCheckOut(tomorrow()); setRoom(null);
+                }
               }}
             />
             <span>
@@ -326,32 +316,13 @@ export function NewBookingDialog({
           )}
         </div>
 
-        <DialogFooter className="sticky -bottom-5 z-10 -mt-5 bg-sand-50">
-          <Button variant="outline" onClick={onClose} disabled={create.isPending}>
-            Cancel
-          </Button>
-          <Button onClick={submit} disabled={create.isPending}>
-            {create.isPending && <Loader2 className="size-4 animate-spin" />}
-            {create.isPending
-              ? "Saving…"
-              : checkInNow
-                ? "Book and check in now"
-                : "Create booking"}
-          </Button>
-        </DialogFooter>
-        <DialogClose
-          render={
-            <Button
-              variant="ghost"
-              className="fixed top-3 right-3 z-20"
-              size="icon-sm"
-            />
-          }
-        >
-          <XIcon />
-          <span className="sr-only">Close</span>
-        </DialogClose>
-      </DialogContent>
-    </Dialog>
+<div className="flex justify-end gap-2 border-t border-forest-950/10 pt-4">
+        <Link href="/admin/bookings" className="site-btn-ghost px-4">Cancel</Link>
+        <Button type="submit" disabled={create.isPending}>
+          {create.isPending && <Loader2 className="size-4 animate-spin" />}
+          {create.isPending ? "Saving…" : checkInNow ? "Book and check in now" : "Create booking"}
+        </Button>
+      </div>
+    </form>
   );
 }

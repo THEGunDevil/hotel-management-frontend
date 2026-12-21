@@ -1,5 +1,7 @@
 "use client";
 
+import { validName, validPhone, validEmail } from "@/lib/validation";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -110,12 +112,12 @@ export default function StaffPage() {
   const team = (users.data?.users ?? []).filter((u) => u.role !== "guest");
 
   const submitNew = () => {
-    if (!form.user_name.trim() || !form.email.trim() || !form.phone.trim()) {
-      toast.error("Name, email and phone are required.");
+    if (!validName(form.user_name) || !validEmail(form.email) || !validPhone(form.phone)) {
+      toast.error("Enter a valid name, email and phone number.");
       return;
     }
-    if (form.password.length < 8) {
-      toast.error("Password must be at least 8 characters.");
+    if (form.password.length < 8 || new TextEncoder().encode(form.password).length > 72) {
+      toast.error("Password must be 8 to 72 bytes.");
       return;
     }
     createStaff.mutate(

@@ -24,6 +24,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Pagination } from "@/components/Pagination";
+import { validStay } from "@/lib/validation";
 import { ReserveDialog } from "@/components/ReserveDialog";
 import {
   Room,
@@ -123,7 +124,7 @@ export function HomeClient({
     guests: chosen.guests,
   };
 
-  const valid = Boolean(s.check_in && s.check_out && s.check_out > s.check_in);
+  const valid = validStay(s.check_in, s.check_out);
 
   const rooms = useQuery({
     queryKey: ["available-rooms", s.check_in, s.check_out, s.guests],
@@ -154,6 +155,7 @@ export function HomeClient({
 
   function scrollToRooms(e?: React.FormEvent) {
     e?.preventDefault();
+    if (!valid) return;
     document.getElementById("rooms")?.scrollIntoView({ behavior: "smooth" });
   }
 
@@ -178,7 +180,7 @@ export function HomeClient({
           className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-forest-950 to-transparent"
         />
 
-        <div className="site-container relative pt-14 pb-36 sm:pt-20 sm:pb-44 lg:pt-24 lg:pb-52">
+        <div className="site-container relative pt-9 pb-32 sm:pt-20 sm:pb-44 lg:pt-24 lg:pb-52">
           <div className="max-w-2xl animate-rise">
             <span className="inline-flex items-center gap-2 rounded-full border border-gold-400/30 bg-forest-950/40 px-3.5 py-1.5 text-[0.68rem] font-bold tracking-[0.2em] text-gold-300 uppercase backdrop-blur-sm">
               <Sparkles className="size-3.5" />
@@ -228,8 +230,8 @@ export function HomeClient({
             </span>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-[1fr_1fr_0.8fr_auto] md:items-end md:gap-0 md:divide-x md:divide-forest-950/8">
-            <div className="space-y-1.5 md:pr-4">
+          <div className="grid gap-3 min-[400px]:grid-cols-2 lg:grid-cols-[1fr_1fr_0.8fr_auto] lg:items-end lg:gap-0 lg:divide-x lg:divide-forest-950/8">
+            <div className="space-y-1.5 lg:pr-4">
               <label
                 htmlFor="search-check-in"
                 className="flex items-center gap-1.5 text-[0.68rem] font-bold tracking-[0.16em] text-ink-500 uppercase"
@@ -240,6 +242,7 @@ export function HomeClient({
               <input
                 id="search-check-in"
                 type="date"
+                required
                 min={mounted ? today() : undefined}
                 value={s.check_in}
                 onChange={(e) => {
@@ -250,7 +253,7 @@ export function HomeClient({
               />
             </div>
 
-            <div className="space-y-1.5 md:px-4">
+            <div className="space-y-1.5 lg:px-4">
               <label
                 htmlFor="search-check-out"
                 className="flex items-center gap-1.5 text-[0.68rem] font-bold tracking-[0.16em] text-ink-500 uppercase"
@@ -261,6 +264,7 @@ export function HomeClient({
               <input
                 id="search-check-out"
                 type="date"
+                required
                 min={s.check_in || undefined}
                 value={s.check_out}
                 onChange={(e) => {
@@ -271,7 +275,7 @@ export function HomeClient({
               />
             </div>
 
-            <div className="space-y-1.5 md:px-4">
+            <div className="space-y-1.5 lg:px-4">
               <label
                 htmlFor="search-guests"
                 className="flex items-center gap-1.5 text-[0.68rem] font-bold tracking-[0.16em] text-ink-500 uppercase"
@@ -286,14 +290,14 @@ export function HomeClient({
                 max={6}
                 value={s.guests}
                 onChange={(e) => {
-                  setChosen({ ...s, guests: Math.max(1, +e.target.value || 1) });
+                  setChosen({ ...s, guests: Math.max(1, Math.min(6, Math.floor(+e.target.value || 1))) });
                   setPage(1);
                 }}
                 className="site-field"
               />
             </div>
 
-            <div className="md:pl-4">
+            <div className="lg:pl-4">
               <button type="submit" className="site-btn-primary h-11 w-full">
                 {valid && !rooms.isLoading
                   ? `See ${freeRooms.length} ${freeRooms.length === 1 ? "room" : "rooms"}`
@@ -308,7 +312,7 @@ export function HomeClient({
               role="alert"
               className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
             >
-              Check-out must be after check-in.
+              Choose valid future dates within the allowed stay length.
             </p>
           )}
         </form>
@@ -743,6 +747,7 @@ export function HomeClient({
           room={pick}
           check_in={s.check_in}
           check_out={s.check_out}
+          guests={s.guests}
           onClose={() => {
             setPick(null);
             qc.invalidateQueries({ queryKey: ["available-rooms"] });

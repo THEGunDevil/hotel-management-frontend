@@ -1,5 +1,6 @@
 "use client";
 
+import { validPhone } from "@/lib/validation";
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -135,6 +136,7 @@ export function MyBookingsClient({
 
   const [lookupPhone, setLookupPhone] = useState("");
   const [lookupReference, setLookupReference] = useState("");
+  const [lookupError, setLookupError] = useState("");
 
   const userQuery = useQuery({
     queryKey: ["user"],
@@ -216,6 +218,9 @@ export function MyBookingsClient({
 
   function handleGuestLookup(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!validPhone(lookupPhone)) { setLookupError("Enter a valid phone number, like 01711000111."); return; }
+    if (!lookupReference.trim().replace(/^#/, "")) { setLookupError("Enter your booking reference."); return; }
+    setLookupError("");
     guestLookup.mutate({
       phone: lookupPhone.trim(),
       booking_reference: lookupReference.trim().toUpperCase(),
@@ -226,6 +231,7 @@ export function MyBookingsClient({
     guestLookup.reset();
     setLookupPhone("");
     setLookupReference("");
+    setLookupError("");
     setTab("all");
     setVoucher(null);
   }
@@ -358,6 +364,7 @@ export function MyBookingsClient({
                   </p>
                 </div>
 
+                {lookupError && <p role="alert" className="text-sm text-red-600">{lookupError}</p>}
                 <Button
                   type="submit"
                   disabled={

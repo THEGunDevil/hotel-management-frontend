@@ -21,8 +21,8 @@ import { Invoice } from "@/components/Invoice";
 import { Booking, bdt, isCountedPayment, today } from "@/lib/api";
 import { formatDateLabel } from "@/lib/helpers";
 import { CheckoutDialog } from "@/components/checkin/CheckoutDialog";
-import { WalkInDialog } from "@/components/checkin/WalkInDialog";
-import { NewBookingDialog } from "@/components/admin/NewBookingDialog";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import {
   useBookings,
   useCheckInBooking,
@@ -112,8 +112,6 @@ export default function CheckInOutPage() {
 
   const [out, setOut] = useState<Booking | null>(null);
   const [invoice, setInvoice] = useState<string | null>(null);
-  const [walkInOpen, setWalkInOpen] = useState(false);
-  const [newBookingOpen, setNewBookingOpen] = useState(false);
 
   const all = bookings.data ?? [];
   const t = today();
@@ -207,24 +205,20 @@ export default function CheckInOutPage() {
         description="Confirm requests, check guests in and settle departing stays. A room must be Available before check-in."
         actions={
           <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              onClick={() => setNewBookingOpen(true)}
-              className="h-10"
-            >
+            <Link href="/admin/bookings/new" className={buttonVariants({ variant: "outline" })}>
               <Plus className="size-4" />
               {tr("New booking")}
-            </Button>
-            <Button onClick={() => setWalkInOpen(true)} className="h-10">
+            </Link>
+            <Link href="/admin/check-in-out/walk-in" className={buttonVariants()}>
               <Plus className="size-4" />
               {tr("Walk-in check-in")}
-            </Button>
+            </Link>
           </div>
         }
       />
 
       {/* Summary */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
         {[
           {
             label: tr("Waiting to check in"),
@@ -245,15 +239,15 @@ export default function CheckInOutPage() {
             tone: "bg-amber-50 text-amber-700",
           },
         ].map(({ label, value, icon: Icon, tone }) => (
-          <div key={label} className="admin-surface flex items-center gap-4 p-4">
-            <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}>
+          <div key={label} className="admin-surface last:col-span-2 sm:last:col-span-1 flex min-w-0 flex-col items-start gap-2 p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4">
+            <span className={`grid size-9 shrink-0 place-items-center sm:size-11 rounded-xl ${tone}`}>
               <Icon className="size-5" />
             </span>
             <div className="min-w-0">
-              <p className="truncate font-display text-2xl font-semibold text-forest-950">
+              <p className="break-words font-display text-xl sm:text-2xl font-semibold text-forest-950">
                 {value}
               </p>
-              <p className="truncate text-xs font-semibold text-ink-500">
+              <p className="text-xs font-semibold text-ink-500">
                 {label}
               </p>
             </div>
@@ -397,10 +391,6 @@ export default function CheckInOutPage() {
       )}
       {invoice && (
         <Invoice bookingId={invoice} onClose={() => setInvoice(null)} />
-      )}
-      {walkInOpen && <WalkInDialog onClose={() => setWalkInOpen(false)} />}
-      {newBookingOpen && (
-        <NewBookingDialog onClose={() => setNewBookingOpen(false)} />
       )}
     </div>
   );

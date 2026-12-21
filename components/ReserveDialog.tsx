@@ -41,17 +41,20 @@ import {
   resendBookingOtp,
   verifyBookingOtp,
 } from "@/lib/api";
+import { validName, validPhone, validEmail, validStay } from "@/lib/validation";
 import { useSiteSettings } from "@/lib/queries";
 
 export function ReserveDialog({
   room,
   check_in,
   check_out,
+  guests,
   onClose,
 }: {
   room: Room;
   check_in: string;
   check_out: string;
+  guests: number;
   onClose: () => void;
 }) {
   const qc = useQueryClient();
@@ -125,6 +128,7 @@ export function ReserveDialog({
         user_name: f.guest.trim(),
         phone: f.phone.trim(),
         room_id: room.id,
+        guests,
         check_in,
         check_out,
         payment_plan: activePlan,
@@ -183,11 +187,13 @@ export function ReserveDialog({
 
   const submit = () => {
     const e: Record<string, string> = {};
-    if (f.guest.trim().length < 2) e.guest = "Enter your full name.";
-    if (!/^01\d{3}-?\d{6}$/.test(f.phone.trim()))
+    if (!validName(f.guest)) e.guest = "Enter your full name.";
+    if (!validPhone(f.phone))
       e.phone = "Enter a valid phone number, like 01712-345678.";
-    if (f.email && !/^\S+@\S+\.\S+$/.test(f.email.trim()))
+    if (f.email.trim() && !validEmail(f.email))
       e.email = "Enter a valid email, or leave it empty.";
+    if (!validStay(check_in, check_out)) e.form = "Choose valid dates within the allowed stay length.";
+    if (guests < 1 || guests > room.capacity) e.form = "Choose a room with enough space.";
     if (activePlan === "Advance deposit" && advance <= 0)
       e.form = "Advance deposit is not available right now. Choose pay at hotel.";
     setErr(e);

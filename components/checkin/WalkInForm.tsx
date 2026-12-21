@@ -1,16 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { CalendarDays, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { validName, validPhone, validStay } from "@/lib/validation";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -24,7 +20,9 @@ import { bdt, nights, nightsText, today, tomorrow } from "@/lib/api";
 import { useAvailableRooms, useWalkInBooking } from "@/lib/queries";
 
 /** Walk-in check-in: creates a Checked-in booking and occupies the room in one call. */
-export function WalkInDialog({ onClose }: { onClose: () => void }) {
+export function WalkInForm() {
+  const router = useRouter();
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   const walkIn = useWalkInBooking();
   const [f, setF] = useState({
     user_name: "",
@@ -35,7 +33,7 @@ export function WalkInDialog({ onClose }: { onClose: () => void }) {
   });
   const [err, setErr] = useState<Record<string, string>>({});
 
-  const valid = Boolean(f.check_out && f.check_out > f.check_in);
+  const valid = mounted && f.check_in === today() && validStay(f.check_in, f.check_out);
   const available = useAvailableRooms(
     { check_in: f.check_in, check_out: f.check_out, guests: 1 },
     valid,
@@ -47,11 +45,11 @@ export function WalkInDialog({ onClose }: { onClose: () => void }) {
 
   const submit = () => {
     const e: Record<string, string> = {};
-    if (f.user_name.trim().length < 2)
+    if (!validName(f.user_name))
       e.user_name = "Enter the guest's name.";
-    if (!/^01\d{3}-?\d{6}$/.test(f.phone.trim()))
+    if (!validPhone(f.phone))
       e.phone = "Enter a valid phone number, like 01712-345678.";
-    if (!valid) e.check_out = "Check-out must be after check-in.";
+    if (!valid) e.check_out = "Choose a valid check-out within the allowed stay length.";
     if (!room) e.room_id = "Select an available room.";
     setErr(e);
     if (Object.keys(e).length) return;
@@ -68,7 +66,7 @@ export function WalkInDialog({ onClose }: { onClose: () => void }) {
       {
         onSuccess: () => {
           toast.success(`${f.user_name.trim()} is checked in. Room is now occupied.`);
-          onClose();
+          router.push("/admin/check-in-out");
         },
         onError: (error) =>
           setErr({ form: error.message || "Could not create the walk-in." }),
@@ -76,16 +74,14 @@ export function WalkInDialog({ onClose }: { onClose: () => void }) {
     );
   };
 
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Walk-in check-in</DialogTitle>
-          <p className="text-sm text-ink-500">
-            Creates the booking and marks the room occupied in one step.
-          </p>
-        </DialogHeader>
+  if (!mounted) return <p className="text-sm text-ink-500">Loading…</p>;
 
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate className="space-y-6">
+      <header className="space-y-2 border-b border-forest-950/10 pb-5">
+        <h1 className="font-heading text-2xl font-bold text-forest-950">Walk-in check-in</h1>
+        <p className="text-sm text-ink-500">Creates the booking and marks the room occupied in one step.</p>
+      </header>
         <div className="space-y-4">
           <div className="space-y-2">
             <p className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-clay-600 uppercase">
@@ -136,10 +132,8 @@ export function WalkInDialog({ onClose }: { onClose: () => void }) {
                 <Input
                   id="walkin-check-in"
                   type="date"
+                  readOnly
                   value={f.check_in}
-                  onChange={(e) =>
-                    setF({ ...f, check_in: e.target.value, room_id: "" })
-                  }
                 />
               </div>
               <div className="space-y-1.5">
@@ -147,7 +141,7 @@ export function WalkInDialog({ onClose }: { onClose: () => void }) {
                 <Input
                   id="walkin-check-out"
                   type="date"
-                  min={f.check_in}
+                  min={tomorrow()}
                   value={f.check_out}
                   onChange={(e) =>
                     setF({ ...f, check_out: e.target.value, room_id: "" })
@@ -224,15 +218,10 @@ export function WalkInDialog({ onClose }: { onClose: () => void }) {
           )}
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button disabled={walkIn.isPending} onClick={submit}>
-            {walkIn.isPending ? "Checking in…" : "Check in walk-in"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      <div className="flex justify-end gap-2 border-t border-forest-950/10 pt-4">
+        <Link href="/admin/check-in-out" className="site-btn-ghost px-4">Cancel</Link>
+        <Button type="submit" disabled={walkIn.isPending}>{walkIn.isPending ? "Checking in…" : "Check in walk-in"}</Button>
+      </div>
+    </form>
   );
 }

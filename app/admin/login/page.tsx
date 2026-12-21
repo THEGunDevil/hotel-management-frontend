@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { validIdentifier } from "@/lib/validation";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -94,6 +95,7 @@ export default function AdminLoginPage() {
     const clean = identifier.trim().toLowerCase();
     if (!clean)
       return setFormError("Enter your email address or phone number.");
+    if (!validIdentifier(clean) || clean.length > 254) return setFormError("Enter a valid email or phone number.");
     if (!password) return setFormError("Enter your password.");
 
     login.mutate({ identifier: clean, password });

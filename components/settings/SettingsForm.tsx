@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { validEmail } from "@/lib/validation";
 import { Settings, saveSettings } from "@/lib/api";
 import { useMutation } from "@tanstack/react-query";
 
@@ -56,8 +57,10 @@ function Section({
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const PHONE_PATTERN = /^01\d{3}-?\d{6}$/;
 const WHATSAPP_PATTERN = /^\+?[1-9]\d{7,14}$/;
-const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
-const HTTP_URL_PATTERN = /^https?:\/\/\S+\.\S+/i;
+const validHttpUrl = (value: string) => {
+  try { const url = new URL(value); return ["http:", "https:"].includes(url.protocol) && !!url.hostname && !url.username && !url.password; }
+  catch { return false; }
+};
 const SENDER_ID_PATTERN = /^[A-Za-z0-9 ._-]*$/;
 
 function ToggleRow({
@@ -156,9 +159,9 @@ export function SettingsForm({ initial }: { initial: Settings }) {
       e.phone = "Enter a valid phone number, like 01711-000111.";
     if (!WHATSAPP_PATTERN.test(f.whatsapp.trim().replace(/ /g, "")))
       e.whatsapp = "Use digits with country code, like 8801711000111.";
-    if (!EMAIL_PATTERN.test(f.email.trim())) e.email = "Enter a valid email.";
+    if (!validEmail(f.email)) e.email = "Enter a valid email.";
     if (f.address.trim().length < 4) e.address = "Enter the hotel address.";
-    if (f.map_url.trim() && !HTTP_URL_PATTERN.test(f.map_url.trim()))
+    if (f.map_url.trim() && !validHttpUrl(f.map_url.trim()))
       e.map_url = "Enter a full http(s) link.";
     if (!TIME_PATTERN.test(f.check_in_time))
       e.check_in_time = "Use 24-hour time, like 12:00.";
@@ -175,15 +178,15 @@ export function SettingsForm({ initial }: { initial: Settings }) {
     if (f.tagline.length > 80) e.tagline = "Keep the tagline under 80 characters.";
     if (f.location_label.trim().length < 2)
       e.location_label = "Enter a short location.";
-    if (f.facebook_url.trim() && !HTTP_URL_PATTERN.test(f.facebook_url.trim()))
+    if (f.facebook_url.trim() && !validHttpUrl(f.facebook_url.trim()))
       e.facebook_url = "Enter a full http(s) link.";
-    if (f.instagram_url.trim() && !HTTP_URL_PATTERN.test(f.instagram_url.trim()))
+    if (f.instagram_url.trim() && !validHttpUrl(f.instagram_url.trim()))
       e.instagram_url = "Enter a full http(s) link.";
     if (f.admin_name.trim().length < 2) e.admin_name = "Enter your name.";
-    if (!EMAIL_PATTERN.test(f.admin_email.trim()))
+    if (!validEmail(f.admin_email))
       e.admin_email = "Enter a valid email.";
     if (
-      !Number.isFinite(f.deposit_percent) ||
+      !Number.isInteger(f.deposit_percent) ||
       f.deposit_percent < 1 ||
       f.deposit_percent > 99
     )

@@ -1,5 +1,6 @@
 "use client";
 
+import { validAmount } from "@/lib/validation";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -73,7 +74,7 @@ export function PaymentDialog({
 
   const submit = () => {
     const n = Number(amount);
-    if (!(n > 0)) return setErr("Enter an amount above 0.");
+    if (!validAmount(n)) return setErr("Enter a whole amount above 0.");
     if (n > balance) return setErr(`The guest only owes ${bdt(balance)}.`);
     if (
       (method === "bKash" || method === "Nagad" || method === "Bank") &&

@@ -1,5 +1,6 @@
 "use client";
 
+import { validAmount } from "@/lib/validation";
 import { useState } from "react";
 
 import { toast } from "sonner";
@@ -46,7 +47,7 @@ export function CheckoutDialog({
   );
   const [note, setNote] = useState("");
   const [err, setErr] = useState("");
-  const extraNum = Number(extra) || 0;
+  const extraNum = extra.trim() ? Number(extra) : 0;
 
   const m = {
     isPending: checkout.isPending,
@@ -64,7 +65,7 @@ export function CheckoutDialog({
   };
 
   const submit = () => {
-    if (extraNum < 0) return setErr("Extra charges cannot be negative.");
+    if (!validAmount(extraNum, true)) return setErr("Enter a whole, nonnegative extra charge.");
     if (extraNum > 0 && !note.trim())
       return setErr("Write what the extra charge is for.");
     setErr("");

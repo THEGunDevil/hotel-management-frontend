@@ -18,6 +18,7 @@ import { AuthShell } from "@/components/AuthShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { validName, validPhone, validEmail } from "@/lib/validation";
 import { loginRequest, registerRequest } from "@/lib/authApi";
 
 export default function RegisterPage() {
@@ -55,18 +56,18 @@ export default function RegisterPage() {
     const phone = f.phone.trim();
     const email = f.email.trim().toLowerCase();
 
-    if (name.length < 2) next.user_name = "Enter your full name.";
-    if (!/^01\d{3}-?\d{6}$/.test(phone)) {
+    if (!validName(name)) next.user_name = "Enter your full name.";
+    if (!validPhone(phone)) {
       next.phone = "Enter a valid phone number, like 01712-345678.";
     }
-    if (!/^\S+@\S+\.\S+$/.test(email))
+    if (!validEmail(email))
       next.email = "Enter a valid email address.";
     if (
-      f.password.length < 8 ||
+      f.password.length < 8 || new TextEncoder().encode(f.password).length > 72 ||
       !/[A-Za-z]/.test(f.password) ||
       !/\d/.test(f.password)
     ) {
-      next.password = "Use at least 8 characters, with letters and numbers.";
+      next.password = "Use 8–72 bytes, with letters and numbers.";
     }
     if (f.password !== f.confirmPassword) {
       next.confirmPassword = "Passwords do not match.";
